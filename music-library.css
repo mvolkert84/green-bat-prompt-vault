@@ -236,13 +236,16 @@
     #18120a url('./assets/vault/turntable.webp') center / 100% 100% no-repeat;
   box-shadow: inset 0 -1px 5px #000c;
 }
-/* Fit the artwork inside the photographed jacket behind the platter. */
+/* A square, full-bleed record sleeve propped behind the photographed platter.
+   The scene is 1.13:1, so 50% scene width = 56.5% scene height: no image
+   cropping, and the lower portion remains naturally concealed by the vinyl. */
 .turntable-sleeve {
   position: absolute;
-  inset: 8.8% auto auto 24.9%;
-  width: 44.8%;
-  height: 40%;
-  object-fit: cover;
+  inset: 1.8% auto auto 22.3%;
+  width: 50%;
+  height: 56.5%;
+  object-fit: contain;
+  object-position: center top;
   border-radius: 2px 2px 0 0;
   background: #130e09;
   box-shadow: inset 0 0 4px #0009, 1px 0 2px #0009;
