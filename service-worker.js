@@ -1,10 +1,10 @@
-const CACHE = 'green-bat-prompt-vault-4th-movement-v1';
+const CACHE = 'green-bat-prompt-vault-sleeve-depth-v1';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=underground-photo-v1',
   './record-vault.css?v=vinyl-sync-1',
-  './music-library.css?v=vinyl-sync-3',
+  './music-library.css?v=sleeve-depth-1',
   './audio-tags.js?v=final-design-1',
   './cloud-config.js?v=1',
   './cloud-client.js?v=1',
