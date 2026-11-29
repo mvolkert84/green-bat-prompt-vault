@@ -650,66 +650,106 @@
     {
       "id": "4th-movement",
       "name": "4th Movement",
-      "genre": "String quartet · Hip-hop · Trap",
+      "genre": "String quartet · 90s Hip-hop · R&B",
       "color": "#cfb681",
       "monogram": "4",
-      "description": "Violins, viola and cello over urban beats and 808s",
+      "description": "Acoustic string quartet, flowing hip-hop and soulful R&B grooves with selective trap and EDM influences",
       "prompts": [
         {
-          "id": "4th-movement-1",
-          "title": "Quartet Core",
+          "id": "4th-movement-2026-11-1",
+          "title": "Concrete Symphony",
           "category": "Core",
-          "text": "Cinematic string-quartet hip-hop led by expressive violins, rich viola counterlines, warm cello ostinatos and minor-key piano over punchy drums and deep 808 sub bass. Strings carry the hooks with agile riffs, pizzicato, emotional swells and dramatic rests. Gritty but refined urban rap delivery, modern trap and boom-bap hybrid pocket, high-definition studio mix. Keep the quartet prominent, never background wallpaper.",
+          "text": "Urban classical fusion blending a live string quartet of two violins, viola and cello with 90s hip-hop production, soulful R&B melodies, warm basslines, punchy boom-bap percussion and smooth rhythmic lyrical delivery. Intricate string arrangements interact with the vocals, melodic sung choruses, subtle vinyl textures, sophisticated harmonies and infectious head-nodding grooves. Organic musicianship with modern production clarity.",
           "favorite": true,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
-          "id": "4th-movement-2",
-          "title": "Sinister Trap",
+          "id": "4th-movement-2026-11-2",
+          "title": "Midnight Strings",
+          "category": "R&B",
+          "text": "Smooth atmospheric 90s R&B fused with an intimate string quartet, warm Rhodes piano, deep rounded bass and laid-back syncopated percussion. Expressive cello melodies, delicate violin harmonies, flowing melodic rap verses and layered soulful vocal choruses. Sophisticated late-night atmosphere with subtle electronic textures and emotionally rich chord progressions.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-3",
+          "title": "Bow & Bass",
           "category": "Trap",
-          "text": "Dark aggressive quartet trap with sharp staccato violin ostinatos, low cello repetitions, tense viola harmonies, minor piano stabs and ominous orchestral stops. Booming slightly distorted 808, intricate hats, hard snare and confident low-register rap. Cinematic danger with disciplined string writing and heavy street swagger.",
+          "text": "Contemporary melodic trap fused with expressive classical string quartet arrangements, rhythmic staccato violins, deep cello counter-melodies, controlled 808 bass, rolling hi-hats and crisp percussion. Smooth confident rap flows transition into melodic R&B hooks. Dynamic string passages create tension and release without overwhelming the groove. Energetic, polished and rhythmically sophisticated.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
-          "id": "4th-movement-3",
-          "title": "Future Chamber",
-          "category": "EDM",
-          "text": "Modern quartet hip-hop meets melodic future bass. Expressive violin lead and cello ostinatos anchor pulsing synth sub bass, crisp trap drums, atmospheric pads and carefully sidechained electronic lifts. String motifs remain recognizable through the drop; emotionally charged rap verses and a sweeping cinematic hook. No generic festival supersaw overload.",
-          "favorite": false,
-          "origin": "reconstructed"
-        },
-        {
-          "id": "4th-movement-4",
-          "title": "Low Strings",
-          "category": "Slow Burn",
-          "text": "Patient cinematic hip-hop slow burn with intimate cello melody, soft viola layers, sparse expressive violin, felt piano, dusty boom-bap drums and deep rounded bass. Reflective streetwise male rap, delicate tension and a gradual string swell into a controlled soulful hook. Spacious, human and restrained.",
-          "favorite": false,
-          "origin": "reconstructed"
-        },
-        {
-          "id": "4th-movement-5",
-          "title": "Street Symphony",
+          "id": "4th-movement-2026-11-4",
+          "title": "Golden Era",
           "category": "90s",
-          "text": "Hard 90s East Coast rap with gritty boom-bap kick and crisp snare, ominous minor-key piano, low cello bass and cutting violin motifs. Tight acoustic string quartet drives the beat with repeating ostinatos and dramatic stops; raw confident street storytelling vocals, thick low end and no EDM effects.",
+          "text": "Authentic golden-era 90s hip-hop production featuring dusty boom-bap drums, warm sampled textures, grooving bass guitar and original string quartet instrumentation. Pizzicato strings create rhythmic patterns beneath flowing conversational rap verses, soulful backing vocals and memorable melodic choruses. Rich analog warmth, playful lyrical cadence and an effortless nostalgic urban groove.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
-          "id": "4th-movement-6",
-          "title": "Sleigh Bell Cipher",
-          "category": "Christmas",
-          "text": "Christmas hip-hop fused with a cinematic string quartet: agile violin melodies, warm cello groove, rich viola harmonies and minor piano under hard crisp trap drums and deep 808s. Sleigh bells and light chimes weave through the rhythm instead of taking over. Playful confident rap storytelling, festive atmosphere with real street credibility and no cartoon vocals.",
+          "id": "4th-movement-2026-11-5",
+          "title": "Electric Chamber",
+          "category": "EDM",
+          "text": "Melodic electronic dance production fused with an expressive acoustic string quartet, pulsing synth bass, atmospheric pads and rhythmic hip-hop vocal delivery. Progressive electronic builds transition into melodic drops led by soaring violins and layered cello harmonies. Smooth R&B-inspired vocal hooks, dynamic percussion and uplifting harmonic progressions balance classical elegance with modern electronic energy.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
-          "id": "4th-movement-7",
-          "title": "Christmas Crunk",
-          "category": "Christmas",
-          "text": "4th Movement Christmas crunk anthem fusion: aggressive string quartet over huge Southern crunk drums, stomping kicks, snapping snares, booming 808 bass, chant-ready rhythms, sharp violin riffs, low cello ostinatos and dramatic orchestral hits. Layer sleigh bells and jingle percussion into the beat. Bold high-energy verses, forceful group chant hook and a hard celebratory groove; playful but not corny.",
+          "id": "4th-movement-2026-11-6",
+          "title": "Velvet Avenue",
+          "category": "New Jack Swing",
+          "text": "Upbeat 90s R&B and new jack swing fused with lively string quartet arrangements, syncopated drum-machine grooves, funky bass guitar and warm keyboard chords. Playful pizzicato violin melodies, rhythmic cello accents, charismatic melodic rap and harmonized soulful vocal hooks. Danceable, colorful and nostalgic with strong rhythmic movement and sophisticated classical instrumentation.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-7",
+          "title": "Silent Cinema",
+          "category": "Cinematic",
+          "text": "Emotionally cinematic hip-hop built around expressive violin melodies, rich viola harmonies and powerful cello counterpoints. Deep atmospheric bass, restrained modern percussion, subtle trap textures and intimate storytelling through flowing rap verses. Soulful melodic choruses gradually expand alongside dramatic string arrangements. Reflective, immersive and emotionally powerful without sacrificing rhythmic momentum.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-8",
+          "title": "Sidewalk Serenade",
+          "category": "Jazz Rap",
+          "text": "Jazz-influenced 90s hip-hop blended with chamber strings, upright bass, brushed percussion, warm Rhodes piano and relaxed boom-bap rhythms. Intricate quartet melodies weave between conversational rap flows and smooth neo-soul vocal harmonies. Unexpected chord changes, improvised instrumental passages and organic rhythmic interplay create a sophisticated underground lounge atmosphere.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-9",
+          "title": "Kinetic Strings",
+          "category": "Breakbeat",
+          "text": "Energetic urban classical fusion combining syncopated UK garage and breakbeat percussion with melodic 90s R&B influences. Rapid rhythmic violin patterns, pizzicato viola, deep cello grooves, elastic electronic bass and fluid rhythmic rap delivery. Catchy sung choruses and evolving quartet arrangements create an infectious dance-oriented sound with sophisticated musicianship.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-10",
+          "title": "Paper & Poetry",
+          "category": "Conscious Hip-Hop",
+          "text": "Intimate conscious hip-hop centered around an organic acoustic string quartet, understated boom-bap percussion, warm bass and occasional piano accents. Thoughtful storytelling, poetic rhythmic delivery, natural vocal dynamics and soulful sung refrains. Expressive string counter-melodies respond directly to lyrical phrasing. Minimal production, human performance textures and emotionally resonant musical arrangements.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-11",
+          "title": "Neon Orchestra",
+          "category": "Future Bass",
+          "text": "Futuristic alternative R&B blending live string quartet instrumentation with shimmering synth textures, future bass production, atmospheric electronic percussion and subtle trap rhythms. Smooth melodic rap verses transition into layered vocal hooks and expansive electronic crescendos. Acoustic violins and cello remain prominent throughout, creating a colorful contrast between classical musicianship and futuristic urban production.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-2026-11-12",
+          "title": "Four Corners",
+          "category": "Funk",
+          "text": "Groove-driven urban quartet fusion combining funky electric bass, crisp 90s hip-hop drums, rhythmic guitar accents and dynamic acoustic string arrangements. Interlocking pizzicato patterns, expressive violin riffs and rhythmic cello phrases create infectious instrumental hooks. Effortless rap flows, soulful R&B choruses, playful vocal exchanges and instrumental breakdowns. Energetic, uplifting and rooted in organic musicianship.",
+          "favorite": false,
+          "origin": "approved"
         }
       ]
     },
