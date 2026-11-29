@@ -237,6 +237,29 @@
     return library;
   }
 
+  // Replace the retired 4th Movement pack once, preserving a local recovery copy.
+  // Do not recreate a deleted group or modify other groups.
+  function replaceFourthMovementPack(library) {
+    const marker = 'greenbat-4th-movement-rebuild-2026-11';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const target = library.groups.find(group => group.id === '4th-movement');
+      const original = seed.groups.find(group => group.id === '4th-movement');
+      if (!target || !original || original.prompts.length !== 12 ||
+          !original.prompts.every(prompt => prompt.id.startsWith('4th-movement-2026-11-'))) return library;
+      const backupKey = 'greenbat-4th-movement-before-rebuild-2026-11';
+      if (!localStorage.getItem(backupKey)) {
+        localStorage.setItem(backupKey, JSON.stringify(target.prompts));
+      }
+      target.prompts = original.prompts.map(normalizePrompt);
+      target.genre = original.genre;
+      target.description = original.description;
+      localStorage.setItem(STORE, JSON.stringify(library));
+      localStorage.setItem(marker, 'applied');
+    } catch (e) { /* Keep the existing library if local storage is unavailable */ }
+    return library;
+  }
+
   function getSaved() {
     const migrations = [
       addApprovedVertigoPack,
@@ -246,7 +269,8 @@
       applyEverAfterRebuild,
       replacePillarsPack,
       addApprovedOblivionPack,
-      addApprovedAlanWalkerPack
+      addApprovedAlanWalkerPack,
+      replaceFourthMovementPack
     ];
     try {
       const saved = JSON.parse(localStorage.getItem(STORE));
@@ -268,7 +292,8 @@
         'greenbat-ever-after-rebuild-2026-11',
         'greenbat-pillars-rebuild-2026-11',
         'greenbat-oblivion-pack-2026-11',
-        'greenbat-alan-walker-band-pack-2026-11'
+        'greenbat-alan-walker-band-pack-2026-11',
+        'greenbat-4th-movement-rebuild-2026-11'
       ].forEach(marker => localStorage.setItem(marker, 'applied'));
     } catch (e) { /* storage unavailable */ }
     return normalizeLibrary(seed);
