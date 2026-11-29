@@ -236,22 +236,26 @@
     #18120a url('./assets/vault/turntable.webp') center / 100% 100% no-repeat;
   box-shadow: inset 0 -1px 5px #000c;
 }
-/* A square, full-bleed record sleeve propped behind the photographed platter.
-   The scene is 1.13:1, so 50% scene width = 56.5% scene height: no image
-   cropping, and the lower portion remains naturally concealed by the vinyl. */
+/* The jacket leans back behind the platter, like a sleeve on a rear stand.
+   Keep the complete square artwork: 50% scene width is 56.5% scene height. */
 .turntable-sleeve {
   position: absolute;
+  z-index: 0;
   inset: 1.8% auto auto 22.3%;
   width: 50%;
   height: 56.5%;
   object-fit: contain;
   object-position: center top;
+  transform-origin: center bottom;
+  transform: perspective(700px) rotateX(8deg);
+  backface-visibility: hidden;
   border-radius: 2px 2px 0 0;
   background: #130e09;
-  box-shadow: inset 0 0 4px #0009, 1px 0 2px #0009;
+  box-shadow: inset 0 0 4px #0009, 1px 2px 4px #000b;
 }
 .turntable-record {
   position: absolute;
+  z-index: 2;
   top: 46.8%;
   left: 7.5%;
   width: 79%;
@@ -259,13 +263,15 @@
   border-radius: 50%;
   overflow: hidden;
 }
-/* Restore the photographed rear edge of the record in front of the jacket. */
+/* The photographed disc is the opaque foreground underneath the animated grooves.
+   Re-using the same scene photograph within the disc footprint prevents the
+   rear sleeve showing through the rotor's intentionally translucent light mask. */
 .turntable-platter-edge {
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: inherit;
-  clip-path: polygon(24% 49%, 29% 47.7%, 35% 46.7%, 41% 46.1%,
-    47% 45.9%, 53% 46.1%, 59% 46.7%, 65% 47.7%, 71% 49.2%, 71% 52%, 24% 52%);
+  clip-path: ellipse(39.5% 20.5% at 47% 67.3%);
   pointer-events: none;
 }
 .turntable-record {
@@ -292,6 +298,7 @@
 /* Flatten the rotating print to the angle of the photographed record. */
 .turntable-label {
   position: absolute;
+  z-index: 3;
   top: 62.5%;
   left: 48.1%;
   width: 23%;
@@ -312,7 +319,7 @@
 /* Return the photographed cartridge and arm in front of the moving grooves. */
 .turntable-scene::before {
   content: '';
-  z-index: 1;
+  z-index: 4;
   position: absolute;
   inset: 0;
   background: inherit;
@@ -325,6 +332,7 @@
 /* Preserve the photographed spindle above the moving label. */
 .turntable-scene::after {
   content: '';
+  z-index: 5;
   position: absolute;
   inset: 0;
   background: inherit;
