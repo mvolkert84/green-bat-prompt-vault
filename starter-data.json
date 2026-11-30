@@ -268,6 +268,54 @@
           "text": "High-energy funk-pop fused with soulful funky house and modern nu-disco. Deep bouncing live electric bass layered with a controlled electronic sub, crisp four-on-the-floor drums, syncopated rhythm guitar, bright piano stabs, filtered synth accents and tightly arranged disco strings. Charismatic male vocals with rhythmic funky verses, soaring soulful pop hooks and infectious layered harmonies. Dynamic groove builds, tasteful filtered breaks and hypnotic bass-led instrumental sections. Sleek club-ready production with organic funk musicianship, uplifting momentum and no oversized festival EDM drops.",
           "favorite": false,
           "origin": "approved"
+        },
+        {
+          "id": "loose-change-11",
+          "title": "Funk the Halls",
+          "category": "Holiday",
+          "text": "Upbeat Christmas funk-pop fusion with thick bouncing slap bass, tight live pocket drums, crisp syncopated rhythm guitar, clavinet grooves, warm Hammond organ and punchy brass accents. Subtle sleigh bells, festive chimes and playful holiday melodies woven naturally into the groove. Charismatic male vocals with confident rhythmic delivery, witty hip-hop-influenced verses and catchy soulful melodic choruses. Layered vocal harmonies, instrumental breaks and infectious call-and-response sections. Warm vintage funk character with punchy modern production, strong bass movement and unmistakable Christmas energy. Fun, rebellious and danceable without becoming cheesy or novelty music.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-12",
+          "title": "Neon Noel",
+          "category": "Holiday",
+          "text": "High-energy Christmas electro-funk blending 1980s synth-boogie, modern funk-pop and festive dance grooves. Rubber-band synth bass layered with slap electric bass, crisp drum machines, bright analog synthesizers, funky muted guitar, talkbox accents and sparkling holiday bells. Charismatic rhythmic male vocals with playful swagger, short punchy verse phrasing, catchy melodic choruses and stacked soulful harmonies. Bright Christmas chimes and sleigh bell percussion integrated into syncopated electronic rhythms. Infectious bass-led breaks, subtle disco accents and energetic transitions. Glossy retro production with modern club-ready punch, vintage warmth and playful holiday attitude. No generic EDM drops.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-13",
+          "title": "Stocking Stuffer Swagger",
+          "category": "Holiday",
+          "text": "Groove-heavy Christmas funk blending 1990s hip-hop, West Coast G-funk and warm holiday soul. Deep elastic fingerstyle bass, laid-back punchy hip-hop drums, clipped wah guitar, warm Rhodes piano, smooth analog synth leads and subtle festive brass arrangements. Light sleigh bells, glockenspiel accents and vintage Christmas keyboard flourishes tucked behind the groove. Confident charismatic male vocals with smooth rhythmic rap delivery, witty conversational verses and infectious fully sung soulful choruses. Warm backing harmonies, relaxed streetwise swagger and playful call-and-response. Thick bass-forward production, vintage hip-hop swing and unmistakable funky Christmas atmosphere.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-14",
+          "title": "Disco December",
+          "category": "Holiday",
+          "text": "High-energy Christmas disco-funk fused with modern funky house and soulful dance-pop. Deep bouncing slap bass, tight four-on-the-floor kick drums, crisp disco rhythm guitar, clavinet stabs, bright piano chords, sweeping disco strings and punchy brass riffs. Festive sleigh bells and sparkling Christmas chimes layered rhythmically into the percussion. Charismatic male vocals with fast rhythmic funk verses, infectious melodic choruses, stacked soul harmonies and energetic group responses. Short instrumental dance breaks, funky bass fills and uplifting chorus transitions. Polished modern production with authentic vintage disco warmth, infectious holiday party energy and strong organic funk musicianship.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-15",
+          "title": "Mistletoe & Midnight",
+          "category": "Holiday",
+          "text": "Warm sophisticated Christmas funk-pop blending contemporary neo-soul, smooth jazz-funk and vintage holiday R&B. Rounded melodic electric bass, relaxed pocket drums, lush Rhodes piano chords, gentle syncopated guitar, soft Hammond organ, brushed percussion and subtle muted brass. Delicate Christmas bells, warm string accents and nostalgic holiday chord progressions. Smooth expressive male lead vocals with conversational rhythmic verses, soulful melodic choruses, playful romantic charm and rich layered harmonies. Tasteful bass fills, extended jazz chords and understated instrumental improvisation. Intimate analog warmth with clean modern production, cozy winter atmosphere and an irresistible relaxed funk groove.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-16",
+          "title": "Jingle & Jive",
+          "category": "Holiday",
+          "text": "Explosive Christmas brass-funk blending New Orleans second-line rhythms, classic soul, modern funk-pop and festive R&B. Thick melodic slap bass, syncopated live drums, punchy snare accents, funky rhythm guitar, gritty Hammond organ, lively trumpet riffs, trombone grooves and bright saxophone responses. Sleigh bells, hand percussion and playful holiday horn melodies integrated into the arrangement. Charismatic male vocals with rhythmic hip-hop-influenced phrasing, humorous lyrical swagger, catchy melodic soul choruses and energetic backing vocal responses. Dynamic stop-start breaks, brass call-and-response, live-band improvisation and warm vintage character with polished modern bass-heavy production.",
+          "favorite": false,
+          "origin": "approved"
         }
       ]
     },
