@@ -37,7 +37,8 @@ A mobile-first installable web app for listening to Green Bat Music and collecti
 - Group playlists with multi-file audio upload and optional albums for releases, live sets and holiday collections
 - A persistent player and full-size turntable view with embedded lyrics when available
 - 10 music groups: Vertigo, After Dark, Loose Change, Ever After Project, Pillars, State of Tension, Enter The End, 4th Movement, Oblivion, Alan Walker Band
-- 103 editable starter prompts across core styles and alternate variations
+- 114 editable starter prompts across core styles and alternate variations
+- Loose Change includes 6 separately labeled Holiday prompts with faded vintage-red descriptions and a one-time, non-destructive import into existing device libraries.
 - One-tap **Copy**; searchable groups and style prompts; category filters; star favorites
 - Add, edit and remove music groups or style prompts
 - Suno-oriented 1,000-character limit and live count

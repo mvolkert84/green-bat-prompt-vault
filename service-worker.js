@@ -1,17 +1,17 @@
-const CACHE = 'green-bat-prompt-vault-sleeve-depth-v1';
+const CACHE = 'green-bat-prompt-vault-sleeve-depth-v2-holiday';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=underground-photo-v1',
-  './record-vault.css?v=vinyl-sync-1',
+  './record-vault.css?v=holiday-red-2026-11',
   './music-library.css?v=sleeve-depth-1',
   './audio-tags.js?v=final-design-1',
   './cloud-config.js?v=1',
   './cloud-client.js?v=1',
   './music-library.js?v=vinyl-sync-3',
   './lyrics-sync.js?v=1',
-  './app.js?v=4th-movement-2026-11',
-  './starter-data.js?v=4th-movement-2026-11',
+  './app.js?v=holiday-red-2026-11',
+  './starter-data.js?v=holiday-red-2026-11',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
