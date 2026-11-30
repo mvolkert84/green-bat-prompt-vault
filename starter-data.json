@@ -798,6 +798,54 @@
           "text": "Groove-driven urban quartet fusion combining funky electric bass, crisp 90s hip-hop drums, rhythmic guitar accents and dynamic acoustic string arrangements. Interlocking pizzicato patterns, expressive violin riffs and rhythmic cello phrases create infectious instrumental hooks. Effortless rap flows, soulful R&B choruses, playful vocal exchanges and instrumental breakdowns. Energetic, uplifting and rooted in organic musicianship.",
           "favorite": false,
           "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-1",
+          "title": "Christmas on the Block",
+          "category": "Holiday",
+          "text": "Warm golden-era 90s Christmas hip-hop fused with a live string quartet of two violins, viola and cello. Punchy boom-bap drums, melodic bass guitar, warm Rhodes chords, subtle sleigh bells and nostalgic vinyl textures. Playful pizzicato strings alternate with expressive bowed melodies beneath smooth, conversational rap verses. Soulful harmonized Christmas choruses, infectious rhythmic pockets and warm neighborhood holiday energy. Festive, organic and nostalgic without sounding childish or overly traditional.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-2",
+          "title": "December After Dark",
+          "category": "Holiday",
+          "text": "Intimate 90s holiday R&B slow jam featuring expressive acoustic string quartet arrangements, warm Rhodes piano, rounded bass, gentle finger snaps and laid-back syncopated drums. Romantic cello melodies, delicate violin harmonies, soft Christmas chimes and atmospheric winter textures. Fluid melodic rap verses transition into rich, harmonized R&B choruses with expressive vocal runs. Sophisticated late-night Christmas atmosphere, emotional warmth and an unmistakable slow-jam groove.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-3",
+          "title": "Frost & Frequency",
+          "category": "Holiday",
+          "text": "Melodic winter trap fused with intricate acoustic string quartet arrangements, deep rounded 808 bass, crisp snares, rolling hi-hats and atmospheric electronic textures. Frosty violin melodies, rhythmic staccato strings, expressive cello counterpoints and delicate bell accents create a distinctive winter atmosphere. Confident flowing rap verses alternate with addictive melodic R&B hooks. Dynamic rhythmic changes and festive harmonic progressions maintain an energetic holiday groove without aggressive street-rap delivery.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-4",
+          "title": "Holiday in Motion",
+          "category": "Holiday",
+          "text": "Upbeat Christmas new jack swing blended with 90s R&B, funky bass guitar, punchy syncopated drum-machine rhythms and a lively acoustic string quartet. Playful pizzicato violins, rhythmic cello riffs, bright keyboard chords, sleigh bells and festive percussion. Charismatic rhythmic rap verses, call-and-response vocals and infectious harmonized Christmas hooks. Danceable instrumental breakdowns showcase the quartet. Joyful, colorful and nostalgic with irresistible movement and sophisticated urban production.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-5",
+          "title": "Northern Lights",
+          "category": "Holiday",
+          "text": "Atmospheric holiday electronica combining melodic EDM, alternative R&B and expressive acoustic string quartet instrumentation. Shimmering synth textures, pulsing electronic bass, crystalline Christmas bells and rhythmic hip-hop percussion. Soaring violin melodies and rich cello harmonies lead progressive builds into euphoric melodic drops. Fluid rap verses transition into expansive soulful vocal choruses. Magical winter-night atmosphere with uplifting harmonies, emotional momentum and a balanced blend of acoustic and electronic musicianship.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "4th-movement-holiday-2026-11-6",
+          "title": "Home for the Holidays",
+          "category": "Holiday",
+          "text": "Heartfelt Christmas hip-hop fused with acoustic string quartet arrangements, gospel-influenced soul and warm jazz harmonies. Relaxed boom-bap percussion, upright bass, expressive piano chords, gentle holiday bells and subtle vinyl warmth. Intimate cello melodies and layered violin harmonies support thoughtful storytelling and flowing poetic rap verses. Rich gospel-inspired backing vocals elevate memorable sung choruses without overpowering the quartet. Reflective, hopeful and emotionally uplifting with an authentic 90s urban holiday sound.",
+          "favorite": false,
+          "origin": "approved"
         }
       ]
     },

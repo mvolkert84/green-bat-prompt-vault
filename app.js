@@ -245,13 +245,15 @@
       if (localStorage.getItem(marker) === 'applied') return library;
       const target = library.groups.find(group => group.id === '4th-movement');
       const original = seed.groups.find(group => group.id === '4th-movement');
-      if (!target || !original || original.prompts.length !== 12 ||
-          !original.prompts.every(prompt => prompt.id.startsWith('4th-movement-2026-11-'))) return library;
+      if (!target || !original) return library;
+      // Keep the original rebuild compatible with later seasonal additions.
+      const corePack = original.prompts.filter(prompt => /^4th-movement-2026-11-(?:[1-9]|1[0-2])$/.test(prompt.id));
+      if (corePack.length !== 12) return library;
       const backupKey = 'greenbat-4th-movement-before-rebuild-2026-11';
       if (!localStorage.getItem(backupKey)) {
         localStorage.setItem(backupKey, JSON.stringify(target.prompts));
       }
-      target.prompts = original.prompts.map(normalizePrompt);
+      target.prompts = corePack.map(normalizePrompt);
       target.genre = original.genre;
       target.description = original.description;
       localStorage.setItem(STORE, JSON.stringify(library));
@@ -281,6 +283,28 @@
     return library;
   }
 
+  // Add the approved 4th Movement holiday collection once without changing existing presets.
+  function addApprovedFourthMovementHolidayPack(library) {
+    const marker = 'greenbat-4th-movement-holiday-pack-2026-11';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const target = library.groups.find(group => group.id === '4th-movement');
+      const original = seed.groups.find(group => group.id === '4th-movement');
+      if (!target || !original) return library;
+      const holidayPack = original.prompts.filter(prompt =>
+        /^4th-movement-holiday-2026-11-[1-6]$/.test(prompt.id) && prompt.category === 'Holiday');
+      if (holidayPack.length !== 6) return library;
+      const existingIds = new Set(target.prompts.map(prompt => prompt.id));
+      const additions = holidayPack.filter(prompt => !existingIds.has(prompt.id));
+      if (additions.length) {
+        target.prompts.push(...additions.map(normalizePrompt));
+        localStorage.setItem(STORE, JSON.stringify(library));
+      }
+      localStorage.setItem(marker, 'applied');
+    } catch (e) { /* Preserve the loaded library if local storage is unavailable */ }
+    return library;
+  }
+
   function getSaved() {
     const migrations = [
       addApprovedVertigoPack,
@@ -292,7 +316,8 @@
       replacePillarsPack,
       addApprovedOblivionPack,
       addApprovedAlanWalkerPack,
-      replaceFourthMovementPack
+      replaceFourthMovementPack,
+      addApprovedFourthMovementHolidayPack
     ];
     try {
       const saved = JSON.parse(localStorage.getItem(STORE));
@@ -316,7 +341,8 @@
         'greenbat-pillars-rebuild-2026-11',
         'greenbat-oblivion-pack-2026-11',
         'greenbat-alan-walker-band-pack-2026-11',
-        'greenbat-4th-movement-rebuild-2026-11'
+        'greenbat-4th-movement-rebuild-2026-11',
+        'greenbat-4th-movement-holiday-pack-2026-11'
       ].forEach(marker => localStorage.setItem(marker, 'applied'));
     } catch (e) { /* storage unavailable */ }
     return normalizeLibrary(seed);

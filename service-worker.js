@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-sleeve-depth-v2-holiday';
+const CACHE = 'green-bat-prompt-vault-4th-holiday-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,8 @@ const ASSETS = [
   './cloud-client.js?v=1',
   './music-library.js?v=vinyl-sync-3',
   './lyrics-sync.js?v=1',
-  './app.js?v=holiday-red-2026-11',
-  './starter-data.js?v=holiday-red-2026-11',
+  './app.js?v=4th-holiday-2026-11',
+  './starter-data.js?v=4th-holiday-2026-11',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
