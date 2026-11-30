@@ -260,11 +260,33 @@
     return library;
   }
 
+  // Ship approved Christmas funk styles to existing local Loose Change libraries once.
+  // Respect removed groups, saved edits, favorites, and later deletions.
+  function addApprovedLooseChangeHolidayPack(library) {
+    const marker = 'greenbat-loose-change-holiday-pack-2026-11';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const target = library.groups.find(group => group.id === 'loose-change');
+      const original = seed.groups.find(group => group.id === 'loose-change');
+      if (!target || !original) return library;
+      const existingIds = new Set(target.prompts.map(prompt => prompt.id));
+      const additions = original.prompts.filter(prompt =>
+        /^loose-change-(?:11|12|13|14|15|16)$/.test(prompt.id) && !existingIds.has(prompt.id));
+      if (additions.length) {
+        target.prompts.push(...additions.map(normalizePrompt));
+        localStorage.setItem(STORE, JSON.stringify(library));
+      }
+      localStorage.setItem(marker, 'applied');
+    } catch (e) { /* Preserve the loaded library if local storage is unavailable */ }
+    return library;
+  }
+
   function getSaved() {
     const migrations = [
       addApprovedVertigoPack,
       addApprovedEtePack,
       addApprovedLooseChangePack,
+      addApprovedLooseChangeHolidayPack,
       addApprovedAfterDarkPack,
       applyEverAfterRebuild,
       replacePillarsPack,
@@ -288,6 +310,7 @@
         'greenbat-vertigo-pack-2026-11',
         'greenbat-ete-pack-2026-11',
         'greenbat-loose-change-pack-2026-11',
+        'greenbat-loose-change-holiday-pack-2026-11',
         'greenbat-after-dark-pack-2026-11',
         'greenbat-ever-after-rebuild-2026-11',
         'greenbat-pillars-rebuild-2026-11',
@@ -385,8 +408,9 @@
 
 function promptCard(p, showGroup = false) {
     const open = expanded.has(p.id);
+    const isHoliday = String(p.category || '').trim().toLowerCase() === 'holiday';
     const pid = escapeHTML(p.id), accent = color(p.groupColor || '#96a96a');
-    return '<article class="prompt-card mockup-preset" style="--track-accent:' + accent + '">' +
+    return '<article class="prompt-card mockup-preset' + (isHoliday ? ' holiday-preset' : '') + '" style="--track-accent:' + accent + '">' +
       '<div class="mockup-preset-row">' +
         '<button type="button" class="preset-reveal" data-expand="' + pid + '" aria-expanded="' + open +
           '" aria-label="' + (open ? 'Hide' : 'View') + ' full prompt: ' + escapeHTML(p.title) + '"><span aria-hidden="true"></span></button>' +
