@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+function loadSync({fetch: mockedFetch, storage} = {}) {
+  const values = storage || new Map();
+  const localStorage = {
+    getItem: key => values.get(key) || null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const context = {
+    window: {setInterval() {}, addEventListener() {}},
+    document: {hidden: false, addEventListener() {}},
+    localStorage,
+    fetch: mockedFetch || (async () => {throw Error('Offline');}),
+    Date
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../prompt-sync.js', import.meta.url), 'utf8'), context);
+  return {engine: context.window.GreenBatPromptSync, storage: values};
+}
+const prompt = (id, text, fields = {}) => ({
+  id, title: id, category: 'Core', text, favorite: false, origin: 'approved', ...fields
+});
+const group = (id, prompts, description = 'Legacy') => ({
+  id, name: id, description, genre: 'Funk-rock', color: '#ff3344', monogram: 'L', prompts
+});
+const catalog = (groups, revision = 20261208) => ({version: 1, promptsRevision: revision, groups});
+
+test('cloud sync updates an untouched prompt, preserving its favorite and local artwork', () => {
+  const {engine} = loadSync();
+  const baseline = catalog([group('loose-change', [prompt('loose-change-1', 'Old')])], 1);
+  const local = catalog([{
+    ...group('loose-change', [prompt('loose-change-1', 'Old', {favorite: true})]),
+    artwork: 'data:image/png;base64,aGVsbG8='
+  }], 1);
+  const published = catalog([group('loose-change', [prompt('loose-change-1', 'New', {title: 'Funk-Rock Core'})], 'Rock-forward')], 2);
+  const result = engine.merge(local, baseline, published, baseline);
+  assert.equal(result.changed, true);
+  assert.equal(result.library.groups[0].prompts[0].text, 'New');
+  assert.equal(result.library.groups[0].prompts[0].title, 'Funk-Rock Core');
+  assert.equal(result.library.groups[0].prompts[0].favorite, true);
+  assert.equal(result.library.groups[0].artwork, local.groups[0].artwork);
+  assert.equal(result.library.groups[0].description, 'Rock-forward');
+});
+
+test('does not overwrite personal text or title edits', () => {
+  const {engine} = loadSync();
+  const old = catalog([group('loose-change', [prompt('p1', 'Original')])], 1);
+  const mine = catalog([group('loose-change', [prompt('p1', 'My custom sound', {title: 'My custom title', favorite: true})])], 1);
+  const next = catalog([group('loose-change', [prompt('p1', 'Published update', {title: 'New title'})])], 2);
+  const result = engine.merge(mine, old, next, old);
+  assert.equal(result.library.groups[0].prompts[0].text, 'My custom sound');
+  assert.equal(result.library.groups[0].prompts[0].title, 'My custom title');
+  assert.equal(result.library.groups[0].prompts[0].favorite, true);
+});
+
+test('adds new non-holiday styles ahead of the unchanged holiday block', () => {
+  const {engine} = loadSync();
+  const original = catalog([group('loose-change', [
+    prompt('p1', 'Rock'), prompt('xmas', 'Holiday', {category: 'Holiday'})
+  ])], 1);
+  const remote = catalog([group('loose-change', [
+    prompt('p1', 'Rock'), prompt('p2', 'More rock'), prompt('xmas', 'Holiday', {category: 'Holiday'})
+  ])], 2);
+  const result = engine.merge(original, original, remote, original);
+  assert.deepEqual(Array.from(result.library.groups[0].prompts, p => p.id), ['p1', 'p2', 'xmas']);
+  assert.equal(result.library.groups[0].prompts[2].category, 'Holiday');
+});
+
+test('respects deletions, existing local prompts and removed groups', () => {
+  const {engine} = loadSync();
+  const original = catalog([group('loose-change', [prompt('old', 'Original')]), group('deleted-band', [])], 1);
+  const local = catalog([group('loose-change', [prompt('personal', 'Custom')])], 1);
+  const next = catalog([
+    group('loose-change', [prompt('old', 'Revised'), prompt('new', 'Added')]),
+    group('deleted-band', []), group('brand-new-band', [prompt('extra', 'New band')])
+  ], 2);
+  const result = engine.merge(local, original, next, original);
+  assert.deepEqual(Array.from(result.library.groups, g => g.id), ['loose-change', 'brand-new-band']);
+  assert.deepEqual(Array.from(result.library.groups[0].prompts, p => p.id), ['personal', 'new']);
+  assert.equal(result.library.groups[1].prompts[0].favorite, false);
+});
+
+test('refuses an older published revision than the installed seed', () => {
+  const {engine} = loadSync();
+  const latest = catalog([group('loose-change', [prompt('core', 'New')])], 20261208);
+  const stale = catalog([group('loose-change', [prompt('core', 'Old')])], 0);
+  const result = engine.merge(latest, null, stale, latest);
+  assert.equal(result.skipped, true);
+  assert.equal(result.library.groups[0].prompts[0].text, 'New');
+});
+
+test('rejects oversized or duplicate published prompts', () => {
+  const {engine} = loadSync();
+  const oversized = catalog([group('loose-change', [prompt('p1', 'x'.repeat(1001))])]);
+  assert.throws(() => engine.validate(oversized));
+  const duplicate = catalog([group('loose-change', [prompt('p1', 'A'), prompt('p1', 'B')])]);
+  assert.throws(() => engine.validate(duplicate));
+});
+
+test('online refresh applies new prompts and stores baseline for later edits', async () => {
+  const seed = catalog([group('loose-change', [prompt('core', 'Old')])], 1);
+  const remote = catalog([group('loose-change', [prompt('core', 'New')])], 2);
+  let current = structuredClone(seed), fetched = 0;
+  const {engine, storage} = loadSync({
+    mockedFetch: async () => { fetched++; return {ok: true, json: async () => remote}; }
+  });
+  const client = engine.create({
+    bundled: seed,
+    getLibrary: () => current,
+    applyLibrary: value => {current = value;}
+  });
+  await client.sync();
+  assert.equal(fetched, 1);
+  assert.equal(current.groups[0].prompts[0].text, 'New');
+  assert.equal(JSON.parse(storage.get('greenbat-published-prompts-snapshot-v1')).promptsRevision, 2);
+  assert.equal(client.status().error, '');
+});
+
+test('offline refresh leaves existing device library untouched', async () => {
+  const original = catalog([group('loose-change', [prompt('core', 'Offline')])], 1);
+  let current = structuredClone(original), applied = false;
+  const {engine} = loadSync();
+  await engine.create({
+    bundled: original, getLibrary: () => current,
+    applyLibrary: () => {applied = true;}
+  }).sync();
+  assert.equal(applied, false);
+  assert.equal(current.groups[0].prompts[0].text, 'Offline');
+});
