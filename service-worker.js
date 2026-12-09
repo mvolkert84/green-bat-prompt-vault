@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-loose-change-studio-v2';
+const CACHE = 'green-bat-prompt-vault-loose-change-smooth-urban-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const ASSETS = [
   './music-library.js?v=vinyl-sync-3',
   './lyrics-sync.js?v=1',
   './app.js?v=cloud-prompt-sync-2026-12',
-  './starter-data.js?v=loose-change-studio-2026-12',
+  './starter-data.js?v=loose-change-smooth-urban-2026-12',
   './prompt-sync.js?v=cloud-prompt-sync-2026-12',
   './manifest.webmanifest',
   './icons/icon-192.png',
