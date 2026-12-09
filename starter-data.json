@@ -184,48 +184,48 @@
     {
       "id": "loose-change",
       "name": "Loose Change",
-      "genre": "Funk-pop · Soulful rhythm",
+      "genre": "Modern funk-rock · Soulful horns",
       "color": "#f0b96c",
       "monogram": "L",
-      "description": "Elastic basslines, charm and catchy pop melodies",
+      "description": "Guitar-driven funk-rock with punchy horns, Hammond keys and elastic bass",
       "prompts": [
         {
           "id": "loose-change-1",
-          "title": "Funk-Pop Core",
+          "title": "Funk-Rock Core",
           "category": "Core",
-          "text": "Modern funk-pop with elastic melodic bass guitar, tight pocket drums, crisp rhythm guitar, playful keyboard stabs and warm retro-soul accents. Charismatic male lead vocals with confident conversational phrasing, bright memorable hooks, layered harmonies and danceable syncopation. Clean, polished and human studio production; energetic without feeling novelty or cartoonish.",
+          "text": "Modern studio-recorded funk-rock with muscular electric guitar riffs, a second guitar playing clipped wah and syncopated chords, deep slap and fingerstyle bass, and close-miked punchy acoustic drums. Hammond B3, clavinet, and tightly arranged trumpet, trombone and saxophone hooks answer the guitar riffs. Charismatic male lead with gritty rock-soul tone, confident rhythmic verses, melodic choruses and layered studio backing harmonies. Controlled builds, bass-led breaks and tasteful guitar fills. Professional multitrack production, powerful low end, clean instrumental separation and radio-ready polish.",
           "favorite": true,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
           "id": "loose-change-2",
-          "title": "Retro Pocket",
+          "title": "Retro Rock Pocket",
           "category": "Retro",
-          "text": "Vintage-inspired funk with dry punchy drums, percussive slap and fingerstyle bass, wah guitar, clavinet and sparse brass accents. Tight rhythmic male lead, smooth soulful chorus and little instrumental turnarounds. Analog warmth and authentic band groove with modern low-end control.",
+          "text": "Vintage-flavored studio funk-rock with overdriven guitar riffs, a sharp wah rhythm guitar, melodic slap bass, dry close-miked drums, Hammond B3, clavinet and compact horn punches. Charismatic male rock-soul vocals with bluesy grit, rhythmic swagger and memorable sung refrains. Playful stop-start accents, arranged guitar-and-horn responses and concise instrumental turnarounds. Warm tape saturation and tube-amp texture balanced with precise contemporary bass and drum production. A cohesive, carefully tracked studio arrangement with old-school funk character and modern rock weight.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
           "id": "loose-change-3",
           "title": "Downtown Funk",
           "category": "Upbeat",
-          "text": "Up-tempo funk-pop with crisp disco-leaning rhythm guitar, deep bouncing bass, snappy drums and colorful synth stabs. Rhythmic confident vocals, uplifting melodic hooks and an easy head-nod dance floor drive. Bright but tasteful, polished radio-ready mix with real groove and no oversized EDM drop.",
+          "text": "Up-tempo modern studio funk-rock driven by choppy distorted guitar riffs, bright syncopated second guitar, elastic slap bass and tight, hard-hitting acoustic drums. Punchy saxophone, trumpet and trombone hooks trade phrases with the guitars; clavinet and Hammond organ reinforce the groove. Confident male rock-soul vocals deliver rapid rhythmic verses, bold melodic choruses and stacked backing harmonies. Sharp stops, tightly edited transitions, short guitar solos and bass-driven instrumental breaks. Punchy professional studio mix with wide guitars, defined horn layers, strong drums and energetic momentum.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
           "id": "loose-change-4",
-          "title": "After Hours Groove",
+          "title": "After Hours Burn",
           "category": "Slow Burn",
-          "text": "Late-night smooth funk-pop. Rounded bass, mellow electric piano, soft muted guitar, restrained drums, subtle analog keys and a relaxed pocket. Soulful expressive male vocal, understated harmonies and a chorus that glides rather than shouts. Warm urban atmosphere and sophisticated minimal production.",
+          "text": "Moody midtempo studio funk-rock with dark rounded bass, restrained but weighty close-miked drums, gritty muted rhythm guitar, spacious electric lead guitar, warm Rhodes piano, Hammond organ and smoky saxophone accents. Expressive male lead vocals with intimate rhythmic verses, textured rock-soul delivery and emotionally lifted melodic choruses. Gradual dynamic builds, subtle wah textures, bass-led tension, tasteful brass answers and a restrained guitar-solo payoff. Carefully produced layered studio sound with controlled reverb, detailed low end and a cinematic late-night mood.",
           "favorite": false,
-          "origin": "reconstructed"
+          "origin": "approved"
         },
         {
           "id": "loose-change-5",
           "title": "Brass Tax",
           "category": "Upbeat",
-          "text": "Explosive modern funk-pop fused with classic brass-driven soul and New Orleans-style rhythmic swagger. Thick bouncing electric bass, tight live drums, syncopated rhythm guitar, gritty Hammond organ, punchy trumpet and trombone riffs. Charismatic male lead vocals with confident rhythmic phrasing, soulful melodic choruses and tight backing harmonies. Dynamic horn call-and-response, infectious instrumental breaks and natural live-band energy. Crisp modern production with vintage warmth, relentless pocket and playful sophistication.",
+          "text": "Horn-forward studio funk-rock with crunchy dual electric guitars, thick melodic slap bass, powerful close-miked acoustic drums, grinding Hammond organ and a tightly arranged trumpet, trombone and saxophone section. Brass unison hits lock with the guitar riffs, then alternate in cleanly tracked call-and-response phrases. Gritty charismatic male lead vocals, syncopated verses, soulful rock choruses and overdubbed vocal harmonies. Precision stop-time breaks, short sax leads, funky guitar fills and dynamic transitions. Bold modern studio mix with distinct guitar and brass placement, punchy compression and muscular rock energy.",
           "favorite": false,
           "origin": "approved"
         },
@@ -233,7 +233,7 @@
           "id": "loose-change-6",
           "title": "Neon Circuit",
           "category": "Electronic",
-          "text": "Modern funk-pop fused with 1980s electro-funk and analog synth-boogie. Rubber-band synth bass layered with expressive electric bass, crisp drum-machine grooves, funky muted guitar, shimmering vintage synthesizers, talkbox accents and bright keyboard hooks. Smooth charismatic male vocals alternating between rhythmic verses and soaring soulful choruses. Catchy harmonies, syncopated electronic percussion and addictive melodic bass movement. Glossy neon production with authentic funk swing, danceable momentum and warm human character, never generic EDM.",
+          "text": "Futuristic studio funk-rock with edgy distorted guitar hooks, syncopated clean wah guitar, thick electric slap bass, punchy tracked acoustic drums and analog synthesizer layers. Clavinet, Hammond organ, occasional talkbox color and bright horn stabs support the guitar-driven foundation. Confident male rock-soul vocals move from gritty rhythmic verses to smooth melodic choruses with stacked studio harmonies. Pulsing synth textures, tightly arranged guitar breakdowns and precise rhythmic exchanges create momentum. Glossy multitrack production with crisp separation, warm guitar amps and powerful low end; restrained electronics, never EDM.",
           "favorite": false,
           "origin": "approved"
         },
@@ -241,7 +241,7 @@
           "id": "loose-change-7",
           "title": "Sidewalk Swagger",
           "category": "Hip-Hop",
-          "text": "Groove-heavy funk-pop blending 1990s West Coast hip-hop production, G-funk textures and classic soul. Deep elastic fingerstyle bass, laid-back punchy hip-hop drums, clipped wah guitar, warm Rhodes keys, smooth synth leads and occasional brass stabs. Confident male vocals with conversational rhythmic delivery, subtle melodic rap inflections and infectious fully sung funk-pop choruses. Soulful background harmonies, relaxed streetwise charisma and spacious bass-driven production. Cool, playful and stylish without becoming aggressive or losing the organic funk groove.",
+          "text": "Streetwise studio funk-rock blending 1990s hip-hop swing with crunchy alternative-rock guitars and soulful brass. Thick fingerstyle bass, tightly recorded acoustic drums with a boom-bap pocket, gritty riff guitar, clipped wah guitar, Hammond organ, Rhodes keys and sharp sax hits. Charismatic male vocalist switches between conversational rap-influenced verses and gritty melodic rock-soul choruses, supported by layered backing vocals. Tight half-time drops, stop-start guitar riffs, carefully placed horn responses and muscular drum fills. Bass-forward contemporary studio production with natural instrument attack and polished vocal clarity.",
           "favorite": false,
           "origin": "approved"
         },
@@ -249,7 +249,7 @@
           "id": "loose-change-8",
           "title": "Grease & Gold",
           "category": "Rock",
-          "text": "Gritty modern funk-pop fused with blues-rock and Southern soul. Thick fingerstyle electric bass, gritty syncopated guitar riffs, bluesy wah leads, dry punchy drums, Hammond organ and occasional gritty brass accents. Charismatic slightly raspy male vocals with rhythmic swagger, expressive blues inflections and smooth melodic funk-pop choruses. Tight rhythmic breaks, tasteful guitar improvisations, dynamic stop-start grooves and infectious vocal hooks. Warm analog grit with polished modern low end, muscular danceable pocket and no excessive rock distortion.",
+          "text": "Gritty blues-funk-rock studio recording with thick overdriven electric guitar riffs, expressive blues lead guitar, percussive wah chords, deep syncopated bass and hard-hitting close-miked drums. Hammond B3, clavinet and punchy horn riffs reinforce the guitars rather than soften them. Slightly raspy male rock-soul vocals combine conversational funk phrasing with bold melodic choruses. Arranged guitar solos, precise horn punches, dramatic stop-time moments and strong full-instrument returns. Warm tube-amp saturation, controlled drum-room sound and crisp modern low end in a polished multitrack mix.",
           "favorite": false,
           "origin": "approved"
         },
@@ -257,7 +257,7 @@
           "id": "loose-change-9",
           "title": "Velvet Theory",
           "category": "Slow Burn",
-          "text": "Sophisticated modern funk-pop fused with jazz-funk and contemporary neo-soul. Fluid melodic electric bass, intricate but relaxed pocket drums, warm Rhodes chords, jazzy guitar voicings, subtle muted trumpet, clavinet accents and tasteful chromatic harmonies. Smooth expressive male lead vocals with confident rhythmic verses, soulful melodic hooks and layered background harmonies. Rich extended chords, unexpected rhythmic accents and restrained instrumental improvisation. Intimate polished production, warm analog textures and irresistible head-nodding groove without sacrificing memorable pop songwriting.",
+          "text": "Sophisticated studio jazz-funk-rock with crisp overdriven rhythm guitar, fluid melodic bass, intricately tracked acoustic drums and expressive electric guitar leads. Rich Rhodes and Hammond voicings, clavinet rhythms and tightly layered trumpet and saxophone harmonies add harmonic depth. Charismatic male lead vocals deliver rhythmically confident verses and memorable melodic rock-soul choruses, with tasteful studio backing harmonies. Precise syncopation, occasional odd-meter accents, arranged guitar-horn exchanges and compact instrumental bridges. Spacious but controlled high-fidelity studio mix with strong drums and assertive guitars.",
           "favorite": false,
           "origin": "approved"
         },
@@ -265,9 +265,57 @@
           "id": "loose-change-10",
           "title": "House Money",
           "category": "Dance",
-          "text": "High-energy funk-pop fused with soulful funky house and modern nu-disco. Deep bouncing live electric bass layered with a controlled electronic sub, crisp four-on-the-floor drums, syncopated rhythm guitar, bright piano stabs, filtered synth accents and tightly arranged disco strings. Charismatic male vocals with rhythmic funky verses, soaring soulful pop hooks and infectious layered harmonies. Dynamic groove builds, tasteful filtered breaks and hypnotic bass-led instrumental sections. Sleek club-ready production with organic funk musicianship, uplifting momentum and no oversized festival EDM drops.",
+          "text": "Danceable modern studio funk-rock built on chunky electric guitar riffs, bright percussive second guitar, propulsive slap bass and a hard-hitting acoustic drum kit with a steady four-on-the-floor-inspired pulse. Hammond organ, clavinet, brass stabs and selective filtered synth accents weave around the guitars. Charismatic male rock-soul vocals with swaggering verses, soaring melodic choruses and layered overdubbed responses. Precision groove breaks, funky guitar leads and explosive arranged transitions. Club-ready low end and polished multitrack rock production without disco strings or EDM drops.",
           "favorite": false,
           "origin": "approved"
+        },
+        {
+          "id": "loose-change-17",
+          "title": "Amped & Dangerous",
+          "category": "Rock",
+          "text": "High-voltage hard funk-rock studio production with thick crunchy electric guitar riffs, fast syncopated wah guitar, aggressive slap bass, explosive close-miked acoustic drums, gritty Hammond organ and sharp brass-section hits. Raspy charismatic male vocals shift from rapid rhythmic verses to forceful melodic rock choruses with tightly layered backing vocals. Heavy guitar-and-bass unison breaks, precise horn punches, powerful drum fills and short expressive guitar solos. Dense but clean multitrack arrangement with tight editing, strong transient punch and polished modern mastering. Intense and swaggering without metal harshness.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-18",
+          "title": "Cosmic Current",
+          "category": "Atmospheric",
+          "text": "Expansive psychedelic studio funk-rock with fluid melodic electric bass, spacious crunchy guitar riffs, swirling wah lead guitar, powerful close-miked acoustic drums, atmospheric analog synths, Hammond organ and expressive saxophone and trumpet accents. Charismatic male rock-soul vocals with laid-back rhythmic verses, soaring melodic choruses and layered studio harmonies. Hypnotic bass grooves, evolving guitar textures, cinematic overdubs, arranged horn transitions and dynamic rock crescendos. Detailed multitrack production with depth, controlled spacious reverb, crisp instrument definition and a muscular funk pocket.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "loose-change-19",
+          "title": "Low Key Motion",
+          "category": "Laid Back",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Smooth laid-back studio funk-rock at 90–102 BPM with a deep rounded fingerstyle bass groove, dry relaxed pocket drums and a sparse kick pattern. One electric guitar plays silky muted wah chords while the second adds tasteful warm crunch and short bluesy fills. Rhodes piano, soft Hammond organ, gentle clavinet accents and restrained tenor sax and trumpet phrases color the arrangement. Charismatic male rock-soul lead vocals feel cool, effortless and conversational, opening into melodic choruses with subtle layered harmonies. Spacious but intimate professional studio mix, mellow rhythmic swagger, clear low end and a steady head-nodding pulse. Never sleepy, overly retro or lounge jazz."
+        },
+        {
+          "id": "loose-change-20",
+          "title": "Midnight Glide",
+          "category": "Laid Back",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Late-night smooth urban funk-rock at 86–98 BPM with a hypnotic syncopated bassline, crisp understated studio drums, gently swinging hi-hats and minimal bass drum strikes. Clean electric guitar lays down muted percussive chords while a second lightly overdriven guitar adds smooth melodic responses. Warm Rhodes keys, subtle Hammond swells, soft clavinet and mellow trumpet or saxophone lines create rich texture. Expressive male lead vocals blend relaxed rhythmic phrasing, smoky rock-soul warmth and silky fully sung hooks. Tasteful instrumental spaces and understated horn answers. High-fidelity studio production with velvety warmth, controlled ambience and contemporary depth, while keeping a distinct electric-guitar identity."
+        },
+        {
+          "id": "loose-change-21",
+          "title": "Concrete Pocket",
+          "category": "Urban Funk",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Contemporary urban funk-rock at 100–114 BPM blending 1990s boom-bap swing, tight funk bass and punchy alternative-rock guitar. A thick syncopated electric bassline locks with close-miked acoustic drums and a controlled hip-hop-influenced pocket. One guitar drives short crunchy riffs; the second cuts rhythmic wah chords through sharp trumpet, trombone and sax stabs. Hammond organ, Rhodes piano and clavinet add streetwise texture. Charismatic male vocals alternate confident conversational rap-inflected verses with bold fully sung rock-soul choruses and layered harmonies. Precision stop-time breaks, guitar-horn call-and-response and modern bass-forward studio mixing. Funky and urban without trap dominance or a retro-disco sound."
+        },
+        {
+          "id": "loose-change-22",
+          "title": "Asphalt Swagger",
+          "category": "Urban Funk",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Modern swagger-heavy urban funk-rock at 108–122 BPM built from muscular electric guitar riffs, clipped syncopated wah guitar, elastic slap bass and crisp hard-hitting studio drums with occasional hip-hop half-time accents. Bold saxophone and trumpet hooks trade phrases with crunchy guitars, while Hammond organ, clavinet and small analog synth textures enhance the groove. Confident gritty male rock-soul vocals deliver rhythmically sharp verses, memorable melodic choruses and carefully overdubbed group responses. Tight beat drops, short distorted guitar leads, punchy horn breaks and a hook-focused arrangement. Clean powerful multitrack studio production, vibrant street energy and strong rock dynamics, not a club-house or concert recording."
         },
         {
           "id": "loose-change-11",
@@ -1061,5 +1109,6 @@
         }
       ]
     }
-  ]
+  ],
+  "promptsRevision": 2026120802
 }

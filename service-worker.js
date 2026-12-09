@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-4th-holiday-v1';
+const CACHE = 'green-bat-prompt-vault-loose-change-smooth-urban-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,9 @@ const ASSETS = [
   './cloud-client.js?v=1',
   './music-library.js?v=vinyl-sync-3',
   './lyrics-sync.js?v=1',
-  './app.js?v=4th-holiday-2026-11',
-  './starter-data.js?v=4th-holiday-2026-11',
+  './app.js?v=cloud-prompt-sync-2026-12',
+  './starter-data.js?v=loose-change-smooth-urban-2026-12',
+  './prompt-sync.js?v=cloud-prompt-sync-2026-12',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -15,6 +15,18 @@
   let toastTimer;
   let deferredInstall;
   let data = getSaved();
+  // Built-in presets are an offline fallback; approved changes refresh remotely.
+  const promptCloud = window.GreenBatPromptSync?.create({
+    bundled: seed,
+    getLibrary: () => data,
+    applyLibrary: library => {
+      const updated = normalizeLibrary(library);
+      // A failed write must not advance the published snapshot.
+      localStorage.setItem(STORE, JSON.stringify(updated));
+      data = updated;
+      render();
+    }
+  });
   let page = 'home';
   let activeGroup = null;
   let query = '';
@@ -305,12 +317,68 @@
     return library;
   }
 
+
+  // One-time approved Loose Change funk-rock rebuild for existing device libraries.
+  // Update only exact, unedited original presets. Keep local title/text/category
+  // customizations, favorites, user-added prompts and all seasonal styles intact.
+  function applyLooseChangeFunkRockRebuild(library) {
+    const marker = 'greenbat-loose-change-funk-rock-rebuild-2026-12';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const target = library.groups.find(group => group.id === 'loose-change');
+      const original = seed.groups.find(group => group.id === 'loose-change');
+      if (!target || !original) return library;
+      const recoveryCopy = {genre: target.genre, description: target.description, prompts: clone(target.prompts)};
+      const previous = {"loose-change-1":["Funk-Pop Core","Core","Modern funk-pop with elastic melodic bass guitar, tight pocket drums, crisp rhythm guitar, playful keyboard stabs and warm retro-soul accents. Charismatic male lead vocals with confident conversational phrasing, bright memorable hooks, layered harmonies and danceable syncopation. Clean, polished and human studio production; energetic without feeling novelty or cartoonish."],"loose-change-2":["Retro Pocket","Retro","Vintage-inspired funk with dry punchy drums, percussive slap and fingerstyle bass, wah guitar, clavinet and sparse brass accents. Tight rhythmic male lead, smooth soulful chorus and little instrumental turnarounds. Analog warmth and authentic band groove with modern low-end control."],"loose-change-3":["Downtown Funk","Upbeat","Up-tempo funk-pop with crisp disco-leaning rhythm guitar, deep bouncing bass, snappy drums and colorful synth stabs. Rhythmic confident vocals, uplifting melodic hooks and an easy head-nod dance floor drive. Bright but tasteful, polished radio-ready mix with real groove and no oversized EDM drop."],"loose-change-4":["After Hours Groove","Slow Burn","Late-night smooth funk-pop. Rounded bass, mellow electric piano, soft muted guitar, restrained drums, subtle analog keys and a relaxed pocket. Soulful expressive male vocal, understated harmonies and a chorus that glides rather than shouts. Warm urban atmosphere and sophisticated minimal production."],"loose-change-5":["Brass Tax","Upbeat","Explosive modern funk-pop fused with classic brass-driven soul and New Orleans-style rhythmic swagger. Thick bouncing electric bass, tight live drums, syncopated rhythm guitar, gritty Hammond organ, punchy trumpet and trombone riffs. Charismatic male lead vocals with confident rhythmic phrasing, soulful melodic choruses and tight backing harmonies. Dynamic horn call-and-response, infectious instrumental breaks and natural live-band energy. Crisp modern production with vintage warmth, relentless pocket and playful sophistication."],"loose-change-6":["Neon Circuit","Electronic","Modern funk-pop fused with 1980s electro-funk and analog synth-boogie. Rubber-band synth bass layered with expressive electric bass, crisp drum-machine grooves, funky muted guitar, shimmering vintage synthesizers, talkbox accents and bright keyboard hooks. Smooth charismatic male vocals alternating between rhythmic verses and soaring soulful choruses. Catchy harmonies, syncopated electronic percussion and addictive melodic bass movement. Glossy neon production with authentic funk swing, danceable momentum and warm human character, never generic EDM."],"loose-change-7":["Sidewalk Swagger","Hip-Hop","Groove-heavy funk-pop blending 1990s West Coast hip-hop production, G-funk textures and classic soul. Deep elastic fingerstyle bass, laid-back punchy hip-hop drums, clipped wah guitar, warm Rhodes keys, smooth synth leads and occasional brass stabs. Confident male vocals with conversational rhythmic delivery, subtle melodic rap inflections and infectious fully sung funk-pop choruses. Soulful background harmonies, relaxed streetwise charisma and spacious bass-driven production. Cool, playful and stylish without becoming aggressive or losing the organic funk groove."],"loose-change-8":["Grease & Gold","Rock","Gritty modern funk-pop fused with blues-rock and Southern soul. Thick fingerstyle electric bass, gritty syncopated guitar riffs, bluesy wah leads, dry punchy drums, Hammond organ and occasional gritty brass accents. Charismatic slightly raspy male vocals with rhythmic swagger, expressive blues inflections and smooth melodic funk-pop choruses. Tight rhythmic breaks, tasteful guitar improvisations, dynamic stop-start grooves and infectious vocal hooks. Warm analog grit with polished modern low end, muscular danceable pocket and no excessive rock distortion."],"loose-change-9":["Velvet Theory","Slow Burn","Sophisticated modern funk-pop fused with jazz-funk and contemporary neo-soul. Fluid melodic electric bass, intricate but relaxed pocket drums, warm Rhodes chords, jazzy guitar voicings, subtle muted trumpet, clavinet accents and tasteful chromatic harmonies. Smooth expressive male lead vocals with confident rhythmic verses, soulful melodic hooks and layered background harmonies. Rich extended chords, unexpected rhythmic accents and restrained instrumental improvisation. Intimate polished production, warm analog textures and irresistible head-nodding groove without sacrificing memorable pop songwriting."],"loose-change-10":["House Money","Dance","High-energy funk-pop fused with soulful funky house and modern nu-disco. Deep bouncing live electric bass layered with a controlled electronic sub, crisp four-on-the-floor drums, syncopated rhythm guitar, bright piano stabs, filtered synth accents and tightly arranged disco strings. Charismatic male vocals with rhythmic funky verses, soaring soulful pop hooks and infectious layered harmonies. Dynamic groove builds, tasteful filtered breaks and hypnotic bass-led instrumental sections. Sleek club-ready production with organic funk musicianship, uplifting momentum and no oversized festival EDM drops."]};
+      const updatedById = new Map(original.prompts.map(prompt => [prompt.id, prompt]));
+      const newStyles = original.prompts.filter(p => /^(?:loose-change-17|loose-change-18)$/.test(p.id));
+      if (newStyles.length !== 2) return library;
+      let changed = false;
+      for (const current of target.prompts) {
+        const old = previous[current.id];
+        const approved = updatedById.get(current.id);
+        if (!old || !approved) continue;
+        if (current.title === old[0] && current.category === old[1] && current.text === old[2]) {
+          current.title = approved.title;
+          current.category = approved.category;
+          current.text = approved.text;
+          current.origin = 'user';
+          changed = true;
+        }
+      }
+      const currentIds = new Set(target.prompts.map(p => p.id));
+      const missing = newStyles.filter(p => !currentIds.has(p.id)).map(normalizePrompt);
+      if (missing.length) {
+        const seasonalAt = target.prompts.findIndex(p => p.category === 'Holiday');
+        target.prompts.splice(seasonalAt < 0 ? target.prompts.length : seasonalAt, 0, ...missing);
+        changed = true;
+      }
+      if (target.genre === 'Funk-pop · Soulful rhythm') {
+        target.genre = original.genre; changed = true;
+      }
+      if (target.description === 'Elastic basslines, charm and catchy pop melodies') {
+        target.description = original.description; changed = true;
+      }
+      if (changed) {
+        // Retain a local recovery copy of previous Loose Change presets.
+        const backupKey = 'greenbat-loose-change-before-funk-rock-rebuild-2026-12';
+        if (!localStorage.getItem(backupKey)) {
+          localStorage.setItem(backupKey, JSON.stringify(recoveryCopy));
+        }
+        localStorage.setItem(STORE, JSON.stringify(library));
+      }
+      localStorage.setItem(marker, 'applied');
+    } catch (e) { /* Keep the existing library if browser storage is unavailable */ }
+    return library;
+  }
+
   function getSaved() {
     const migrations = [
       addApprovedVertigoPack,
       addApprovedEtePack,
       addApprovedLooseChangePack,
       addApprovedLooseChangeHolidayPack,
+      applyLooseChangeFunkRockRebuild,
       addApprovedAfterDarkPack,
       applyEverAfterRebuild,
       replacePillarsPack,
@@ -336,6 +404,7 @@
         'greenbat-ete-pack-2026-11',
         'greenbat-loose-change-pack-2026-11',
         'greenbat-loose-change-holiday-pack-2026-11',
+        'greenbat-loose-change-funk-rock-rebuild-2026-12',
         'greenbat-after-dark-pack-2026-11',
         'greenbat-ever-after-rebuild-2026-11',
         'greenbat-pillars-rebuild-2026-11',
@@ -620,7 +689,7 @@ function renderFavorites() {
   }
 
   function settings() {
-    modalFrame('Library & backups', `<div class="setting-card"><h3>Your data stays on your device</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Audio uploads and album collections are stored separately on this device. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
+    modalFrame('Library & backups', `<div class="setting-card"><h3>Your data stays on your device</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Audio uploads and album collections are stored separately on this device. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Published style prompts</h3><p>Approved prompt changes automatically refresh from the Green Bat GitHub catalog on startup, when the app resumes, and every 90 seconds while open. Your personal edits, favorites, and device artwork remain local and are not uploaded.</p><button type="button" class="btn" data-action="refresh-prompts">Check for prompt updates</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
   }
 
   function exportBackup() {
@@ -746,6 +815,13 @@ function renderFavorites() {
       case 'export': exportBackup(); break;
       case 'import': importInput.click(); break;
       case 'install-help': toast('Chrome menu · Add to Home screen or Install app'); break;
+      case 'refresh-prompts': {
+        if (!promptCloud) { toast('Prompt sync is unavailable in this build'); break; }
+        await promptCloud.sync();
+        const result = promptCloud.status();
+        toast(result.error ? 'Prompt update check failed: ' + result.error : 'Published prompts are up to date');
+        break;
+      }
       case 'restore-starter':
         if (confirm('Replace groups and prompts with starter presets? Songs and albums stay on this device and are visible under matching groups.')) {
           data = normalizeLibrary(seed); persist(); closeModal(); navigate('home'); toast('Starter library restored');
@@ -857,4 +933,5 @@ function renderFavorites() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
 
   render();
+  promptCloud?.start();
 })();
