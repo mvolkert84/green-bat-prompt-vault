@@ -1,3 +1,5 @@
+import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
+
 (() => {
   'use strict';
   const STORE = 'greenbat-prompt-vault-v2';
@@ -501,23 +503,29 @@
   }
 
 
-function promptCard(p, showGroup = false) {
+  function promptCard(p, showGroup = false) {
     const open = expanded.has(p.id);
     const isHoliday = String(p.category || '').trim().toLowerCase() === 'holiday';
     const pid = escapeHTML(p.id), accent = color(p.groupColor || '#96a96a');
+    const vibe = describePrompt(p);
+    const tempo = vibe.tags.find(cue => / BPM$/.test(cue));
+    const otherCues = vibe.tags.filter(cue => cue !== tempo);
+    const quickView = vibe.summary || otherCues.join(' · ');
     return '<article class="prompt-card mockup-preset' + (isHoliday ? ' holiday-preset' : '') + '" style="--track-accent:' + accent + '">' +
       '<div class="mockup-preset-row">' +
-        '<button type="button" class="preset-reveal" data-expand="' + pid + '" aria-expanded="' + open +
-          '" aria-label="' + (open ? 'Hide' : 'View') + ' full prompt: ' + escapeHTML(p.title) + '"><span aria-hidden="true"></span></button>' +
         '<div class="preset-name">' +
-          '<h3>' + escapeHTML(p.title) + '</h3>' +
-          '<span>' + (showGroup ? escapeHTML(p.groupName) + ' · ' : '') + escapeHTML(p.category) + '</span>' +
+          '<h3><button class="preset-reveal" type="button" data-expand="' + pid + '" aria-expanded="' + open +
+            '" aria-label="' + (open ? 'Hide' : 'View') + ' full prompt: ' + escapeHTML(p.title) + '">' +
+            '<span class="preset-title">' + escapeHTML(p.title) + '</span><span class="preset-chevron" aria-hidden="true"></span></button></h3>' +
+          '<div class="preset-label">' + (showGroup ? escapeHTML(p.groupName) + ' · ' : '') + escapeHTML(p.category) +
+            (tempo ? '<span class="preset-tempo"> · ' + escapeHTML(tempo) + '</span>' : '') + '</div>' +
         '</div>' +
         '<button type="button" class="star preset-star ' + (p.favorite ? 'selected' : '') +
-          '" data-favorite="' + pid + '" aria-label="' + (p.favorite ? 'Remove from' : 'Add to') +
-          ' favorites">' + (p.favorite ? '★' : '☆') + '</button>' +
+          '" data-favorite="' + pid + '" aria-pressed="' + p.favorite + '" aria-label="Favorite: ' +
+          escapeHTML(p.title) + '">' + (p.favorite ? '★' : '☆') + '</button>' +
         '<button type="button" class="preset-copy" data-copy="' + pid + '" aria-label="Copy ' +
           escapeHTML(p.title) + ' to clipboard">Copy</button>' +
+        (quickView ? '<p class="preset-summary">' + escapeHTML(quickView) + '</p>' : '') +
       '</div>' +
       (open ? '<div class="expanded-text mockup-expanded"><div class="preset-category">' +
         escapeHTML(p.category) + ' · ' + p.text.length +
@@ -527,7 +535,11 @@ function promptCard(p, showGroup = false) {
     '</article>';
   }
 
-  function matchesPrompt(p, q) { return [p.title,p.category,p.text,p.groupName].join(' ').toLowerCase().includes(q); }
+  function matchesPrompt(p, q) {
+    if (!q || [p.title,p.category,p.text,p.groupName].join(' ').toLowerCase().includes(q)) return true;
+    const vibe = describePrompt(p);
+    return [vibe.summary, ...vibe.tags].join(' ').toLowerCase().includes(q);
+  }
 
 
 function renderHome() {
@@ -537,9 +549,12 @@ function renderHome() {
       .sort((a, b) => sleeveRank(a.id) - sleeveRank(b.id));
     const favs = allPrompts().filter(p=>p.favorite).slice(0,6);
     main.innerHTML =
-      '<div class="store-hero" aria-hidden="true"></div>' +
+      '<section class="store-hero" aria-labelledby="vaultHomeTitle"><div>' +
+      '<p class="vault-kicker">Green Bat Music</p><h1 id="vaultHomeTitle">Record Vault</h1></div></section>' +
       (homeSearchOpen ? '<div class="vault-compact-toolbar">' + searchMarkup('Search groups or style prompts…') +
         '<button type="button" class="vault-small-add" data-action="add-group" title="Add group" aria-label="Add music group">+</button></div>' : '') +
+      '<div class="vault-shelf-head"><h2>Browse the crates</h2><span>' + matched.length +
+        (matched.length === 1 ? ' group' : ' groups') + '</span></div>' +
       '<section class="group-grid mockup-sleeve-grid" id="musicGroupsHeading" aria-label="Music group sleeves">' +
         matched.map(groupCard).join('') + '</section>' +
       (matched.length ? '' : '<div class="empty-state"><h3>No matching records</h3><p>Try a different search.</p></div>') +
@@ -562,7 +577,7 @@ function renderHome() {
     main.innerHTML =
       '<div class="group-layout">' +
       '<section class="mockup-crate-shell" style="--accent:' + color(g.color) + '">' +
-        '<div class="crate-stage">' +
+        '<div class="crate-stage" role="img" aria-label="Record sleeve in a vintage crate with a Green Bat Music nameplate">' +
           '<div class="crate-main-cover">' + groupThumbMarkup(g,true) + '</div>' +
           '<div class="crate-front-wood" aria-hidden="true"></div>' +
         '</div>' +
@@ -584,13 +599,16 @@ function renderHome() {
       (groupSection === 'music' ?
         '<section id="musicLibrary" aria-label="Music library" aria-busy="true"><p class="record-empty">Loading music library…</p></section>' :
       '<div class="mockup-prompts-heading">' +
-        '<h2>Prompts <span>(' + g.prompts.length + ')</span></h2>' +
-        '<button type="button" class="preset-search-toggle" data-action="toggle-group-search" aria-expanded="' + groupSearchOpen + '">⌕ &nbsp;Search / Filters</button>' +
+        '<h2>Prompts <span class="preset-count" aria-label="' + matched.length + ' of ' + g.prompts.length +
+          ' prompts">' + (matched.length === g.prompts.length ? g.prompts.length : matched.length + ' / ' + g.prompts.length) + '</span></h2>' +
+        '<button type="button" class="preset-search-toggle" data-action="toggle-group-search" aria-expanded="' + groupSearchOpen + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>' +
+          (q || category !== 'All' ? 'Filters active' : 'Search &amp; filter') + '</button>' +
       '</div>' +
       (groupSearchOpen ? '<div class="mockup-search-panel"><div class="toolbar">' + searchMarkup('Search this group...') + '</div>' +
       '<div class="filter-row" aria-label="Prompt category filters">' +
       categories.map(cat=>'<button type="button" class="filter-chip ' + (cat===category?'active':'') +
-        '" data-category="' + escapeHTML(cat) + '">' + escapeHTML(cat) + '</button>').join('') + '</div></div>' : '') +
+        '" data-category="' + escapeHTML(cat) + '" aria-pressed="' + (cat===category) + '">' + escapeHTML(cat) + '</button>').join('') + '</div></div>' : '') +
       '<section class="prompt-stack mockup-track-list" aria-label="Style prompt soundboard">' +
         matched.map(p=>promptCard({...p,groupColor:g.color})).join('') +
       '</section>' +
@@ -615,8 +633,10 @@ function renderFavorites() {
   }
 
   function setActiveNav() {
-    document.querySelectorAll('.bottom-nav button').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(page === 'favorites' ? 'nav-favorites' : 'nav-home')?.classList.add('active');
+    const home = document.getElementById('nav-home');
+    home?.classList.toggle('active', page === 'home');
+    if (page === 'home') home?.setAttribute('aria-current', 'page');
+    else home?.removeAttribute('aria-current');
   }
 
   function render() {
@@ -756,7 +776,13 @@ function renderFavorites() {
     if (!t) return;
     if (t.dataset.copy) { copyPrompt(t.dataset.copy); return; }
     if (t.dataset.favorite) { toggleFavorite(t.dataset.favorite); return; }
-    if (t.dataset.expand) { const id = t.dataset.expand; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); return; }
+    if (t.dataset.expand) {
+      const id = t.dataset.expand;
+      expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+      render();
+      Array.from(main.querySelectorAll('[data-expand]')).find(button => button.dataset.expand === id)?.focus({preventScroll:true});
+      return;
+    }
     if (t.dataset.category) { category = t.dataset.category; render(); return; }
     if (t.dataset.group) { navigate('group', t.dataset.group); return; }
     if (t.dataset.go) { if (!modal.hidden) closeModal(); navigate(t.dataset.go); return; }
@@ -794,8 +820,6 @@ function renderFavorites() {
         if(!modal.hidden)closeModal();
         if(page!=='home')navigate('home');
         document.getElementById('musicGroupsHeading')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
-        document.querySelectorAll('.bottom-nav button').forEach(btn=>btn.classList.remove('active'));
-        document.getElementById('nav-groups')?.classList.add('active');
         break;
       case 'group-music':
       case 'group-prompts':
@@ -810,6 +834,9 @@ function renderFavorites() {
         break;
       case 'close-modal': closeModal(); break;
       case 'add-prompt': promptForm(); break;
+      case 'write-lyrics':
+        music.openNewLyricsDraft(data.groups, t);
+        break;
       case 'add-group': groupForm(); break;
       case 'open-settings': settings(); break;
       case 'export': exportBackup(); break;

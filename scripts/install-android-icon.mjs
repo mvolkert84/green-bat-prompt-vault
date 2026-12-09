@@ -6,15 +6,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const resourceRoot = path.join(root, 'android', 'app', 'src', 'main', 'res');
 if (!fs.existsSync(resourceRoot)) throw new Error('Android project not generated yet');
 
-const largeIcon = path.join(root, 'icons', 'icon-512.png');
-const smallIcon = path.join(root, 'icons', 'icon-192.png');
+const largeIcon = path.join(root, 'icons', 'vault-vinyl-android-foreground.png');
+const smallIcon = path.join(root, 'icons', 'vault-vinyl-192.png');
 const drawable = path.join(resourceRoot, 'drawable-nodpi');
 fs.mkdirSync(drawable, {recursive:true});
 fs.copyFileSync(largeIcon, path.join(drawable, 'green_bat_app_icon.png'));
 
 const colors = path.join(resourceRoot, 'values', 'green_bat_launcher.xml');
 fs.writeFileSync(colors, '<?xml version="1.0" encoding="utf-8"?>\n' +
-  '<resources><color name="green_bat_launcher_background">#0b0906</color></resources>\n');
+  '<resources><color name="green_bat_launcher_background">#181b1a</color></resources>\n');
 
 const adaptiveFolder = path.join(resourceRoot, 'mipmap-anydpi-v26');
 fs.mkdirSync(adaptiveFolder, {recursive:true});

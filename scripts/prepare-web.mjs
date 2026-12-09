@@ -5,9 +5,9 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'www');
 const files = [
-  'index.html', '404.html', 'app.js', 'prompt-sync.js', 'starter-data.js', 'starter-data.json',
-  'audio-tags.js', 'cloud-config.js', 'cloud-client.js', 'music-library.js', 'lyrics-sync.js',
-  'styles.css', 'record-vault.css', 'music-library.css',
+  'index.html', '404.html', 'app.js', 'prompt-vibe.js', 'prompt-sync.js', 'starter-data.js', 'starter-data.json',
+  'audio-tags.js', 'cloud-config.js', 'cloud-client.js', 'music-library.js', 'lyrics-sync.js', 'lyrics-workspace.js',
+  'styles.css', 'record-vault.css', 'music-library.css', 'vault-after-hours.css',
   'manifest.webmanifest', 'service-worker.js'
 ];
 const directories = ['assets', 'icons'];
