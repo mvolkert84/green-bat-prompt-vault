@@ -20,8 +20,10 @@
     bundled: seed,
     getLibrary: () => data,
     applyLibrary: library => {
-      data = normalizeLibrary(library);
-      persist();
+      const updated = normalizeLibrary(library);
+      // A failed write must not advance the published snapshot.
+      localStorage.setItem(STORE, JSON.stringify(updated));
+      data = updated;
       render();
     }
   });
