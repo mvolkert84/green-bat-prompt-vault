@@ -1,4 +1,5 @@
 import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
+import {createLyricsWorkspace} from './lyrics-workspace.js?v=4';
 
 (() => {
   'use strict';
@@ -95,6 +96,8 @@ import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
     const audio = new Audio();
     audio.preload = 'metadata';
     const cloud = window.GreenBatCloudClient?.create();
+    const lyricsWorkspace = createLyricsWorkspace({uid});
+    const lyricsButton = '<button type="button" class="btn ghost lyrics-studio-entry" data-music="lyrics-workspace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20H4v-4L15.7 4.3a2.1 2.1 0 0 1 3 3L7 19m6-12 3 3m-2 10h6"/></svg>Lyrics Studio</button>';
     const isCloud = () => Boolean(cloud?.enabled);
     const canEdit = () => !isCloud() || cloud.admin;
     let current = null;
@@ -181,7 +184,7 @@ import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
       const active = albums.find(album => album.id === albumFilter);
       const visible = playlist();
       panel.setAttribute('aria-busy', 'false');
-      panel.innerHTML = `<div class="record-library-tools">${libraryTools()}</div>${cloudStatus()}
+      panel.innerHTML = `<div class="record-library-tools">${lyricsButton}${libraryTools()}</div>${cloudStatus()}
         ${albums.length ? `<div class="record-albums" aria-label="Albums">
           <button type="button" class="record-album-card all-tracks" data-music="album" data-id="" aria-pressed="${!active}">
             <span class="record-album-thumb">${icon('disc')}</span><span><strong>All tracks</strong><small>${tracks.length} songs</small></span>
@@ -220,8 +223,13 @@ import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
       } catch (error) {
         if (request !== viewRequest || !panel.isConnected) return;
         panel.setAttribute('aria-busy', 'false');
-        panel.innerHTML = '<p class="record-empty">The browser could not open local music storage.</p>';
+        panel.innerHTML = '<div class="record-library-tools">' + lyricsButton + '</div><p class="record-empty">The browser could not open local music storage.</p>';
       }
+    }
+
+    function openLyricsWorkspace(groupId, trigger) {
+      const group = getGroup(groupId);
+      if (group) lyricsWorkspace.open({group, trigger});
     }
 
     function refresh(groupId) {
@@ -822,6 +830,7 @@ import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
           Array.from(panel.querySelectorAll('[data-music="album"]')).find(item => item.dataset.id === id)?.focus();
           break;
         }
+        case 'lyrics-workspace': openLyricsWorkspace(musicGroup, control); break;
         case 'cloud-login': if (isCloud()) adminDialog(control); break;
         case 'cloud-signout': if (isCloud()) { cloud.signOut(); refresh(musicGroup); } break;
         case 'upload': uploadDialog(control); break;
@@ -899,7 +908,12 @@ import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
       queue = queue.map(track => track.remote ? updates.get(track.id) || track : track);
       updatePlayerInfo(lyricsChanged);
     });
-    return {render, deleteGroup, updatePlayerInfo};
+    function openNewLyricsDraft(groups, trigger) {
+      if (groups.length) lyricsWorkspace.open({groups, trigger});
+      else toast('Add a music group first');
+    }
+
+    return {render, deleteGroup, updatePlayerInfo, openNewLyricsDraft};
   }
 
   window.GreenBatMusicLibrary = {attach};
