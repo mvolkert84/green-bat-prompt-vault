@@ -129,3 +129,20 @@ test('offline refresh leaves existing device library untouched', async () => {
   assert.equal(applied, false);
   assert.equal(current.groups[0].prompts[0].text, 'Offline');
 });
+
+
+test('Loose Change regular presets are studio-directed and Christmas variants remain separate', () => {
+  const source = JSON.parse(fs.readFileSync(new URL('../starter-data.json', import.meta.url), 'utf8'));
+  const group = source.groups.find(g => g.id === 'loose-change');
+  assert.ok(group);
+  const regular = group.prompts.filter(p => p.category !== 'Holiday');
+  const christmas = group.prompts.filter(p => p.category === 'Holiday');
+  assert.equal(regular.length, 12);
+  assert.equal(christmas.length, 6);
+  assert.equal(source.promptsRevision, 2026120801);
+  for (const preset of regular) {
+    assert.match(preset.text, /studio/i, preset.title);
+    assert.doesNotMatch(preset.text, /\\b(?:concert|crowd|audience|applause|stage|live[- ]band|live[- ]drums)\\b/i, preset.title);
+    assert.ok(preset.text.length <= 1000, preset.title);
+  }
+});
