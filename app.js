@@ -15,6 +15,16 @@
   let toastTimer;
   let deferredInstall;
   let data = getSaved();
+  // Built-in presets are an offline fallback; approved changes refresh remotely.
+  const promptCloud = window.GreenBatPromptSync?.create({
+    bundled: seed,
+    getLibrary: () => data,
+    applyLibrary: library => {
+      data = normalizeLibrary(library);
+      persist();
+      render();
+    }
+  });
   let page = 'home';
   let activeGroup = null;
   let query = '';
@@ -677,7 +687,7 @@ function renderFavorites() {
   }
 
   function settings() {
-    modalFrame('Library & backups', `<div class="setting-card"><h3>Your data stays on your device</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Audio uploads and album collections are stored separately on this device. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
+    modalFrame('Library & backups', `<div class="setting-card"><h3>Your data stays on your device</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Audio uploads and album collections are stored separately on this device. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Published style prompts</h3><p>Approved prompt changes automatically refresh from the Green Bat GitHub catalog on startup, when the app resumes, and every 90 seconds while open. Your personal edits, favorites, and device artwork remain local and are not uploaded.</p><button type="button" class="btn" data-action="refresh-prompts">Check for prompt updates</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
   }
 
   function exportBackup() {
@@ -803,6 +813,13 @@ function renderFavorites() {
       case 'export': exportBackup(); break;
       case 'import': importInput.click(); break;
       case 'install-help': toast('Chrome menu · Add to Home screen or Install app'); break;
+      case 'refresh-prompts': {
+        if (!promptCloud) { toast('Prompt sync is unavailable in this build'); break; }
+        await promptCloud.sync();
+        const result = promptCloud.status();
+        toast(result.error ? 'Prompt update check failed: ' + result.error : 'Published prompts are up to date');
+        break;
+      }
       case 'restore-starter':
         if (confirm('Replace groups and prompts with starter presets? Songs and albums stay on this device and are visible under matching groups.')) {
           data = normalizeLibrary(seed); persist(); closeModal(); navigate('home'); toast('Starter library restored');
@@ -914,4 +931,5 @@ function renderFavorites() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
 
   render();
+  promptCloud?.start();
 })();
