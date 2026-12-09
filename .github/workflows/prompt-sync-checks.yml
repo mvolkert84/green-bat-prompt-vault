@@ -1,0 +1,28 @@
+name: Published Prompt Sync checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-prompts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Run cloud catalog and prompt merge tests
+        run: npm test
+      - name: Verify Chromebook / Android web assets
+        run: npm run build:web
+      - name: Verify prompt sync is packaged
+        run: |
+          test -f www/prompt-sync.js
+          grep -q 'prompt-sync.js' www/index.html
