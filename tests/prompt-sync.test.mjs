@@ -137,9 +137,9 @@ test('Loose Change regular presets are studio-directed and Christmas variants re
   assert.ok(group);
   const regular = group.prompts.filter(p => p.category !== 'Holiday');
   const christmas = group.prompts.filter(p => p.category === 'Holiday');
-  assert.equal(regular.length, 12);
+  assert.equal(regular.length, 16);
   assert.equal(christmas.length, 6);
-  assert.equal(source.promptsRevision, 2026120801);
+  assert.equal(source.promptsRevision, 2026120802);
   for (const preset of regular) {
     assert.match(preset.text, /studio/i, preset.title);
     assert.doesNotMatch(preset.text, /\\b(?:concert|crowd|audience|applause|stage|live[- ]band|live[- ]drums)\\b/i, preset.title);
