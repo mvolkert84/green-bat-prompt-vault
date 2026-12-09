@@ -17,11 +17,12 @@ Full steps: [Chromebook web player](docs/CHROMEBOOK_WEB_PLAYER.md).
 Full steps: [Android and cloud setup](docs/ANDROID_CLOUD_SETUP.md).
 
 **Important scope:**
-- The shared cloud catalog includes albums, song metadata, lyrics, and streamed audio.
+- The Cloudflare Worker shares albums, song metadata, lyrics, and streamed audio.
+- Approved style prompts now refresh from the public GitHub `main` prompt catalog after the sync-capable app is installed. Personal edits and favorites remain device-local. See [Automatic style-prompt sync](docs/PROMPT_SYNC.md).
 - It refreshes on opening, resuming, reconnecting, and periodically.
 - No offline song downloads are included.
 - Device-local prompt edits, favorites, and older local audio uploads do not
-  sync automatically.
+  sync *between devices*. Published default styles update automatically in the new app.
 - Only the owner with the Cloudflare Worker `ADMIN_TOKEN` can upload/edit
   shared tracks. The streaming endpoint is publicly accessible.
 - GitHub `main` and the original live GitHub Pages Vault remain unchanged
@@ -69,6 +70,11 @@ A mobile-first installable web app for listening to Green Bat Music and collecti
 - Clearing Chrome's site data, uninstalling, or moving devices can erase local changes; periodically export a JSON backup in Library & Backups.
 - Importing a backup **replaces** the current library and first asks for confirmation.
 - The app makes no external requests and uses no analytics. It is not affiliated with Suno.
+
+
+## Published prompt catalog
+
+Newly approved default prompts are distributed from public GitHub `main/starter-data.json` using `prompt-sync.js`. The app checks automatically when opened or resumed, when connectivity returns, and every 90 seconds while visible. Existing local edits, deletions and favorites remain protected. This is separate from the Cloudflare audio catalog. See [setup, limitations and test steps](docs/PROMPT_SYNC.md).
 
 ## Updating the app
 Modify the source files in your GitHub repository to update the app for everyone. Starter data updates won't overwrite saved personal edits by default. The November 2026 Oblivion and Alan Walker Band releases each add a new group with 12 approved styles once to existing saved libraries, retaining all other groups and user changes. An existing local group named Alan Walker Band receives the new presets without being duplicated. Exception: the November 2026 Pillars rebuild replaces the previous three Pillars prompts with 12 new styles once per existing device; the old local Pillars list is backed up to `greenbat-pillars-before-rebuild-2026-11`. The service worker uses a versioned cache; bump the cache version in `service-worker.js` if changing shipped assets.
