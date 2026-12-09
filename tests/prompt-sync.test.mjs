@@ -104,7 +104,7 @@ test('online refresh applies new prompts and stores baseline for later edits', a
   const remote = catalog([group('loose-change', [prompt('core', 'New')])], 2);
   let current = structuredClone(seed), fetched = 0;
   const {engine, storage} = loadSync({
-    mockedFetch: async () => { fetched++; return {ok: true, json: async () => remote}; }
+    fetch: async () => { fetched++; return {ok: true, json: async () => remote}; }
   });
   const client = engine.create({
     bundled: seed,
