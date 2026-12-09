@@ -286,6 +286,38 @@
           "origin": "approved"
         },
         {
+          "id": "loose-change-19",
+          "title": "Low Key Motion",
+          "category": "Laid Back",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Smooth laid-back studio funk-rock at 90–102 BPM with a deep rounded fingerstyle bass groove, dry relaxed pocket drums and a sparse kick pattern. One electric guitar plays silky muted wah chords while the second adds tasteful warm crunch and short bluesy fills. Rhodes piano, soft Hammond organ, gentle clavinet accents and restrained tenor sax and trumpet phrases color the arrangement. Charismatic male rock-soul lead vocals feel cool, effortless and conversational, opening into melodic choruses with subtle layered harmonies. Spacious but intimate professional studio mix, mellow rhythmic swagger, clear low end and a steady head-nodding pulse. Never sleepy, overly retro or lounge jazz."
+        },
+        {
+          "id": "loose-change-20",
+          "title": "Midnight Glide",
+          "category": "Laid Back",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Late-night smooth urban funk-rock at 86–98 BPM with a hypnotic syncopated bassline, crisp understated studio drums, gently swinging hi-hats and minimal bass drum strikes. Clean electric guitar lays down muted percussive chords while a second lightly overdriven guitar adds smooth melodic responses. Warm Rhodes keys, subtle Hammond swells, soft clavinet and mellow trumpet or saxophone lines create rich texture. Expressive male lead vocals blend relaxed rhythmic phrasing, smoky rock-soul warmth and silky fully sung hooks. Tasteful instrumental spaces and understated horn answers. High-fidelity studio production with velvety warmth, controlled ambience and contemporary depth, while keeping a distinct electric-guitar identity."
+        },
+        {
+          "id": "loose-change-21",
+          "title": "Concrete Pocket",
+          "category": "Urban Funk",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Contemporary urban funk-rock at 100–114 BPM blending 1990s boom-bap swing, tight funk bass and punchy alternative-rock guitar. A thick syncopated electric bassline locks with close-miked acoustic drums and a controlled hip-hop-influenced pocket. One guitar drives short crunchy riffs; the second cuts rhythmic wah chords through sharp trumpet, trombone and sax stabs. Hammond organ, Rhodes piano and clavinet add streetwise texture. Charismatic male vocals alternate confident conversational rap-inflected verses with bold fully sung rock-soul choruses and layered harmonies. Precision stop-time breaks, guitar-horn call-and-response and modern bass-forward studio mixing. Funky and urban without trap dominance or a retro-disco sound."
+        },
+        {
+          "id": "loose-change-22",
+          "title": "Asphalt Swagger",
+          "category": "Urban Funk",
+          "favorite": false,
+          "origin": "approved",
+          "text": "Modern swagger-heavy urban funk-rock at 108–122 BPM built from muscular electric guitar riffs, clipped syncopated wah guitar, elastic slap bass and crisp hard-hitting studio drums with occasional hip-hop half-time accents. Bold saxophone and trumpet hooks trade phrases with crunchy guitars, while Hammond organ, clavinet and small analog synth textures enhance the groove. Confident gritty male rock-soul vocals deliver rhythmically sharp verses, memorable melodic choruses and carefully overdubbed group responses. Tight beat drops, short distorted guitar leads, punchy horn breaks and a hook-focused arrangement. Clean powerful multitrack studio production, vibrant street energy and strong rock dynamics, not a club-house or concert recording."
+        },
+        {
           "id": "loose-change-11",
           "title": "Funk the Halls",
           "category": "Holiday",
@@ -1078,5 +1110,5 @@
       ]
     }
   ],
-  "promptsRevision": 2026120801
+  "promptsRevision": 2026120802
 }
