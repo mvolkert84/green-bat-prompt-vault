@@ -28,7 +28,9 @@
       if (!response.ok) {
         if (response.status === 401) this.admin = false;
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || 'Cloud request failed (' + response.status + ')');
+        const error = new Error(payload.error || 'Cloud request failed (' + response.status + ')');
+        error.status = response.status;
+        throw error;
       }
       return response;
     }
@@ -90,6 +92,20 @@
         if (!document.hidden) this.sync();
       });
       window.addEventListener('online', () => this.sync());
+    }
+    async readDrafts() {
+      const response = await this.request('/admin/drafts', {}, true);
+      const data = await response.json();
+      const etag = response.headers.get('ETag');
+      if (data.version !== 1 || !Array.isArray(data.drafts)) throw new Error('Draft sync server returned invalid data');
+      return {drafts:data.drafts, etag};
+    }
+    async writeDrafts(drafts, etag) {
+      return this.request('/admin/drafts', {
+        method:'PUT',
+        headers:{'Content-Type':'application/json', ...(etag ? {'If-Match':etag} : {'If-None-Match':'*'})},
+        body:JSON.stringify({version:1, drafts})
+      }, true);
     }
     async upload(file, metadata) {
       const body = new FormData();

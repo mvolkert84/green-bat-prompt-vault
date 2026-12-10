@@ -1,3 +1,5 @@
+import {DRAFT_SYNC_STATE, cloudDraftKey, syncDrafts} from './draft-cloud.js?v=1';
+
 const PREFIX = 'greenbat-lyrics-studio-v1:';
 const SOURCES = new Set(['cloud', 'device', 'original']);
 export const MAX_DRAFT_LENGTH = 50000;
@@ -81,13 +83,44 @@ export function createDraftStore(storage, {now = Date.now} = {}) {
     return true;
   }
 
-  return {load, save, list, remove};
+  function listOriginals() {
+    const result = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key?.startsWith(PREFIX)) continue;
+      const [groupId, source, id] = JSON.parse(key.slice(PREFIX.length));
+      if (source === 'original') result.push(load({groupId, source, id}));
+    }
+    return result;
+  }
+
+  const stateKey = DRAFT_SYNC_STATE;
+  const enabledKey = stateKey + ':enabled';
+  const isSyncEnabled = () => storage.getItem(enabledKey) === '1';
+  const setSyncEnabled = enabled => storage.setItem(enabledKey, enabled ? '1' : '0');
+  const readSyncBase = () => JSON.parse(storage.getItem(stateKey) || '[]');
+
+  function applySyncResult(local, next) {
+    const keys = new Set(next.map(cloudDraftKey));
+    // Write any newly imported or conflict copies before overwriting an existing draft.
+    const writes = next.filter(row => JSON.stringify(local.get(cloudDraftKey(row))) !== JSON.stringify(row));
+    writes.sort((a,b) => Number(local.has(cloudDraftKey(a))) - Number(local.has(cloudDraftKey(b))));
+    for (const row of writes) save({...row, revision:load(row)?.revision || 0});
+    for (const [key, row] of local) if (!keys.has(key)) {
+      const live = load(row);
+      if (live) remove(live);
+    }
+    storage.setItem(stateKey, JSON.stringify(next));
+  }
+
+  return {load, save, list, remove, listOriginals, isSyncEnabled, setSyncEnabled,
+    readSyncBase, applySyncResult};
 }
 
 const markupText = value => String(value ?? '').replace(/[&<>"']/g,
   part => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[part]);
 
-export function createLyricsWorkspace({uid}) {
+export function createLyricsWorkspace({uid, cloud, openAdmin}) {
   let dialog;
   let store;
   let initialFocus;
@@ -97,7 +130,54 @@ export function createLyricsWorkspace({uid}) {
   let pending = false;
   let saveError = '';
 
-  const status = () => dialog.querySelector('.lyrics-writing-status');
+  let syncMessage = '';
+  let syncing = null;
+  function getSyncStore() {
+    try { return store || createDraftStore(window.localStorage); }
+    catch { return null; }
+  }
+  function syncStatus() {
+    const out = dialog?.querySelector('[data-draft-sync-status]');
+    if (out) out.textContent = syncMessage;
+  }
+  function syncNow() {
+    if (syncing) return syncing;
+    const syncStore = getSyncStore();
+    const canApply = () => !(dialog?.open && (current || pending || creating));
+    try {
+      if (!cloud?.admin || !syncStore?.isSyncEnabled() || !canApply()) return;
+    } catch { return; }
+    const run = () => syncDrafts({cloud, store:syncStore, canApply, uid});
+    syncing = Promise.resolve().then(() => navigator.locks?.request
+      ? navigator.locks.request(DRAFT_SYNC_STATE, run) : run())
+      .then(result => {
+        if (result.paused) return;
+        syncMessage = result.conflicts ? 'Synced. Both edits were kept.' : 'Drafts synced';
+        if (dialog?.open && !current && !creating) {
+          // Do not rebuild an editor while writing. Refresh an idle draft picker only.
+          const focused = document.activeElement;
+          const select = focused?.matches('[data-lyrics-pick]');
+          const syncControl = focused?.closest('[data-lyrics="sync-toggle"]');
+          display();
+          if (select) dialog.querySelector('[data-lyrics-pick]')?.focus();
+          if (syncControl) dialog.querySelector('[data-lyrics="sync-toggle"]')?.focus();
+        }
+      }).catch(err => {
+        syncMessage = err.status === 404 ? 'Draft sync server is not available yet.' :
+          err.status === 401 ? 'Sign in again to continue syncing.' :
+          'Sync paused. Your draft edits are still on this device.';
+      }).finally(() => { syncing = null; syncStatus(); });
+    return syncing;
+  }
+  function syncMarkup() {
+    if (!cloud?.enabled || !store) return '';
+    const enabled = store.isSyncEnabled();
+    return `<div class="lyrics-writing-controls">
+      <button class="btn ghost sm" type="button" data-lyrics="sync-toggle">${enabled && cloud.admin ? 'Pause draft sync' : 'Sync drafts'}</button>
+      <span class="lyrics-writing-status" role="status" data-draft-sync-status>${markupText(syncMessage || (enabled && cloud.admin ? 'Private sync on' : ''))}</span>
+      </div>`;
+  }
+  const status = () => dialog.querySelector('.lyrics-writing-status:not([data-draft-sync-status])');
   function notice(message, error = false) {
     const out = status();
     if (!out) return;
@@ -175,7 +255,7 @@ export function createLyricsWorkspace({uid}) {
     }
     const activeKey = current ? draftKey(current) : '';
     const hasSelected = items.some(row => draftKey(row) === activeKey);
-    dialog.innerHTML = header + `
+    dialog.innerHTML = header + syncMarkup() + `
       ${creating ? '' : `<div class="lyrics-studio-pick">
         ${items.length ? `<label class="field"><span>Open draft</span>
           <select data-lyrics-pick><option value=""${hasSelected ? '' : ' selected'}>Choose a draft…</option>
@@ -249,6 +329,7 @@ export function createLyricsWorkspace({uid}) {
       resetEditor();
       if (initialFocus?.isConnected) initialFocus.focus({preventScroll:true});
       else document.querySelector('[data-music="lyrics-workspace"]')?.focus({preventScroll:true});
+      syncNow();
     });
 
     dialog.addEventListener('change', event => {
@@ -312,6 +393,30 @@ export function createLyricsWorkspace({uid}) {
       if (!button) return;
       const action = button.dataset.lyrics;
       if (action === 'close') { leave(); return; }
+      if (action === 'sync-toggle') {
+        if (!cloud?.admin) {
+          if (mayLeave()) {
+            dialog.close();
+            openAdmin?.();
+          }
+          return;
+        }
+        try {
+          const enabling = !store.isSyncEnabled();
+          if (enabling && !window.confirm('Sync your lyrics drafts and song prompt ideas privately between your signed-in devices? They won’t be published.')) return;
+          store.setSyncEnabled(enabling);
+          syncMessage = !enabling ? 'Paused on this device' : (current || creating) ? 'Close Lyrics Studio to finish syncing.' : 'Syncing drafts…';
+          const label = enabling ? 'Pause draft sync' : 'Sync drafts';
+          button.textContent = label;
+          syncStatus();
+          if (enabling) syncNow();
+        } catch {
+          syncMessage = 'Could not update sync on this device.';
+          syncStatus();
+        }
+        return;
+      }
+
       if (action === 'add-idea') {
         if (!current || current.promptIdeas.length >= MAX_PROMPT_IDEAS) return;
         current = {...current, promptIdeas:[...current.promptIdeas, '']};
@@ -386,10 +491,16 @@ export function createLyricsWorkspace({uid}) {
       void storage.length;
       store = createDraftStore(storage);
     } catch { store = null; }
+    syncNow();
     display();
     dialog.showModal();
     (dialog.querySelector('select[name="groupId"], [data-lyrics-pick], [data-lyrics="new"]') ||
       dialog.querySelector('[data-lyrics="close"]'))?.focus({preventScroll:true});
   }
-  return {open};
+  if (cloud?.enabled) {
+    window.addEventListener('online', syncNow);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+    window.setInterval(() => { if (!document.hidden) syncNow(); }, 30000);
+  }
+  return {open, syncNow};
 }

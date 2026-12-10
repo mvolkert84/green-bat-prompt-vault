@@ -1,5 +1,5 @@
 import {parseLyrics, activeLyric, stampLyric} from './lyrics-sync.js?v=1';
-import {createLyricsWorkspace} from './lyrics-workspace.js?v=4';
+import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
 
 (() => {
   'use strict';
@@ -96,7 +96,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=4';
     const audio = new Audio();
     audio.preload = 'metadata';
     const cloud = window.GreenBatCloudClient?.create();
-    const lyricsWorkspace = createLyricsWorkspace({uid});
+    const lyricsWorkspace = createLyricsWorkspace({uid, cloud, openAdmin:() => adminDialog()});
     const lyricsButton = '<button type="button" class="btn ghost lyrics-studio-entry" data-music="lyrics-workspace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20H4v-4L15.7 4.3a2.1 2.1 0 0 1 3 3L7 19m6-12 3 3m-2 10h6"/></svg>Lyrics Studio</button>';
     const isCloud = () => Boolean(cloud?.enabled);
     const canEdit = () => !isCloud() || cloud.admin;
@@ -147,6 +147,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=4';
         finishEditor(form);
         refresh(musicGroup);
         toast('Administrator access enabled');
+        lyricsWorkspace.syncNow();
       } catch (error) { status.textContent = error.message; }
       finally { button.disabled = false; }
     }
