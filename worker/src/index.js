@@ -1,3 +1,83 @@
+// Three-way merge of owner-only writing drafts. Never use the listening catalog.
+const DRAFT_SYNC_STATE = 'greenbat-private-draft-sync-v1';
+const MAX_DRAFT_SYNC_BYTES = 1_200_000;
+const normalize = row => ({
+  groupId:row.groupId, source:'original', id:row.id, title:row.title, lyrics:row.lyrics,
+  promptIdeas:[...(row.promptIdeas || [])]
+});
+const id = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
+const bounded = (v, size) => typeof v === 'string' && v.length <= size;
+const cloudDraftKey = row => JSON.stringify([row.groupId, 'original', row.id]);
+const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function validateCloudDrafts(rows) {
+  if (!Array.isArray(rows) || rows.length > 500) throw new Error('Invalid draft sync data');
+  const result = new Map();
+  for (const row of rows) {
+    if (!row || !id(row.groupId) || !id(row.id) || row.source !== 'original' ||
+      !bounded(row.title, 180) || !bounded(row.lyrics, 50000) ||
+      !Array.isArray(row.promptIdeas) || row.promptIdeas.length > 12 ||
+      !row.promptIdeas.every(idea => bounded(idea, 5000))) throw new Error('Invalid draft sync entry');
+    const key = cloudDraftKey(row);
+    if (result.has(key)) throw new Error('Duplicate draft sync entry');
+    result.set(key, normalize(row));
+  }
+  return result;
+}
+
+const items = map => [...map.keys()].sort().map(key => map.get(key));
+const conflictTitle = title => (title || 'Untitled song').slice(0, 157) + ' (conflict copy)';
+
+function mergeDrafts(base, local, remote, uid = () => crypto.randomUUID()) {
+  const merged = new Map();
+  let conflicts = 0;
+  for (const key of new Set([...base.keys(), ...local.keys(), ...remote.keys()])) {
+    const previous = base.get(key), a = local.get(key), b = remote.get(key);
+    let value;
+    if (equal(a, b)) value = a;
+    else if (equal(a, previous)) value = b;
+    else if (equal(b, previous)) value = a;
+    else if (!a || !b) {
+      // Concurrent edit versus removal: preserve the writing rather than dropping it.
+      value = a || b;
+    } else {
+      // Both sides edited. Preserve both versions of the entire draft, including ideas.
+      value = b;
+      const copy = {...a, id:String(uid()), title:conflictTitle(a.title)};
+      merged.set(cloudDraftKey(copy), copy);
+      conflicts += 1;
+    }
+    if (value) merged.set(key, value);
+  }
+  return {merged, conflicts};
+}
+
+async function syncDrafts({cloud, store, canApply = () => true, uid}) {
+  if (!cloud?.admin || !store.isSyncEnabled() || !canApply()) return {paused:true};
+  const base = validateCloudDrafts(store.readSyncBase());
+  for (let n = 0; n < 3; n++) {
+    if (!cloud.admin || !store.isSyncEnabled() || !canApply()) return {paused:true};
+    const response = await cloud.readDrafts();
+    if (!cloud.admin || !store.isSyncEnabled() || !canApply()) return {paused:true};
+    const remote = validateCloudDrafts(response.drafts);
+    const local = validateCloudDrafts(store.listOriginals());
+    const {merged, conflicts} = mergeDrafts(base, local, remote, uid);
+    const desired = items(merged);
+    if (!equal(desired, items(remote))) {
+      try { await cloud.writeDrafts(desired, response.etag); }
+      catch (err) { if (err.status === 412) continue; throw err; }
+    }
+    // Do not touch an open editor that appeared or local data that changed during an upload.
+    // The already-synced remote version is safe; a later pass reconciles without blind overwrite.
+    if (!cloud.admin || !store.isSyncEnabled() || !canApply() ||
+        !equal(items(local), items(validateCloudDrafts(store.listOriginals())))) return {paused:true};
+    store.applySyncResult(local, desired);
+    return {conflicts};
+  }
+  throw new Error('Could not sync yet: another device is saving.');
+}
+
+const PRIVATE_DRAFTS = 'owner-private/lyrics-drafts-v1.json';
 const CATALOG = 'library.json';
 const AUDIO_PREFIX = 'audio/';
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
@@ -5,15 +85,15 @@ const contentTypes = new Set(['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m
   'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/flac', 'audio/ogg', 'audio/webm']);
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, Range',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, Range, If-Match, If-None-Match',
   'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, ETag'
 };
 const safe = (value, maximum = 180) => String(value ?? '').trim().slice(0, maximum);
 const fail = (error, status = 400) => json({error}, status);
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
+const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: {...cors, 'Content-Type':'application/json; charset=utf-8',
-    'Cache-Control':'no-store'}
+    'Cache-Control':'no-store', ...headers}
 });
 const blank = () => ({version:1, updatedAt:'', albums:[], tracks:[]});
 const validId = value => /^[a-zA-Z0-9_-]{1,100}$/.test(value || '');
@@ -78,6 +158,78 @@ async function stream(request, env, id) {
   headers.set('Content-Length', String(total));
   return new Response(obj.body, {status:200, headers});
 }
+// Draft content is encrypted before storage even if bucket visibility changes.
+const enc = new TextEncoder();
+const envelopeTag = enc.encode('gbm-owner-draft-archive:v1');
+async function draftStorageKey(env) {
+  const value = env.DRAFT_ENCRYPTION_KEY || env.ADMIN_TOKEN;
+  if (!value || value.length < 32) throw new Error('Draft storage key unavailable');
+  const material = await crypto.subtle.importKey('raw', enc.encode(value), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({
+    name:'HKDF', hash:'SHA-256', salt:enc.encode('green-bat-vault'), info:envelopeTag
+  }, material, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function sealDrafts(env, payload) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:envelopeTag},
+    await draftStorageKey(env), enc.encode(JSON.stringify(payload))));
+  const wire = new Uint8Array(13 + ciphertext.byteLength);
+  wire[0] = 1;
+  wire.set(iv, 1);
+  wire.set(ciphertext, 13);
+  return wire;
+}
+async function unsealDrafts(env, object) {
+  const wire = new Uint8Array(await object.arrayBuffer());
+  if (wire[0] !== 1 || wire.length < 29) throw new Error('Unreadable draft archive');
+  const plaintext = await crypto.subtle.decrypt({name:'AES-GCM', iv:wire.subarray(1, 13), additionalData:envelopeTag},
+    await draftStorageKey(env), wire.subarray(13));
+  return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(plaintext));
+}
+
+async function privateDrafts(request, env) {
+  const bucket = env.MUSIC_BUCKET;
+  if (request.method === 'GET') {
+    const object = await bucket.get(PRIVATE_DRAFTS);
+    if (!object) return json({version:1, drafts:[]});
+    const stored = await unsealDrafts(env, object);
+    if (stored.version !== 1) return fail('Unsupported draft storage version', 503);
+    return json(stored, 200, {'ETag':object.httpEtag});
+  }
+  if (request.method !== 'PUT') return fail('Not found', 404);
+  const ifMatch = request.headers.get('If-Match');
+  const ifNoneMatch = request.headers.get('If-None-Match');
+  if (!(ifNoneMatch === '*' && !ifMatch) && !(ifMatch && /^"[a-zA-Z0-9_-]{1,100}"$/.test(ifMatch) && !ifNoneMatch)) {
+    return fail('Current draft version required', 428);
+  }
+  let payload;
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) return fail('Draft data required');
+    const chunks = [];
+    let bytes = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_DRAFT_SYNC_BYTES) {
+        await reader.cancel();
+        return fail('Draft collection exceeds the sync limit. Local copies are unchanged.', 413);
+      }
+      chunks.push(value);
+    }
+    payload = JSON.parse(await new Blob(chunks).text());
+    if (payload.version !== 1) return fail('Unsupported draft format');
+    payload = {version:1, drafts:[...validateCloudDrafts(payload.drafts).values()]};
+  } catch { return fail('Invalid draft data'); }
+  const condition = new Headers(ifMatch ? {'If-Match':ifMatch} : {'If-None-Match':'*'});
+  const object = await bucket.put(PRIVATE_DRAFTS, await sealDrafts(env, payload), {
+    onlyIf:condition, httpMetadata:{contentType:'application/octet-stream', cacheControl:'private, no-store'}
+  });
+  if (!object) return fail('Drafts changed on another device', 412);
+  return json({saved:true}, 200, {'ETag':object.httpEtag});
+}
+
 async function handler(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, {status:204, headers:cors});
   if (!env.MUSIC_BUCKET) return fail('MUSIC_BUCKET binding missing', 503);
@@ -90,6 +242,7 @@ async function handler(request, env) {
   }
   if (!path.startsWith('/admin/')) return fail('Not found', 404);
   if (!await authenticated(request, env)) return fail('Administrator authorization required', 401);
+  if (path === '/admin/drafts') return privateDrafts(request, env);
   if (path === '/admin/session' && request.method === 'GET') return json({admin:true});
 
   if (path === '/admin/tracks' && request.method === 'POST') {
