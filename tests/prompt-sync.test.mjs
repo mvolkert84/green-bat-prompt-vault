@@ -146,3 +146,43 @@ test('Loose Change regular presets are studio-directed and Christmas variants re
     assert.ok(preset.text.length <= 1000, preset.title);
   }
 });
+
+test('recovers the four skipped Loose Change presets without touching edits, favorites or holidays', () => {
+  const {engine} = loadSync();
+  const official = JSON.parse(fs.readFileSync(new URL('../starter-data.json', import.meta.url), 'utf8'));
+  const saved = structuredClone(official);
+  const local = saved.groups.find(g => g.id === 'loose-change');
+  const expectedIds = ['loose-change-19','loose-change-20','loose-change-21','loose-change-22'];
+  local.prompts = local.prompts.filter(p => !expectedIds.includes(p.id));
+  local.prompts[0].text = 'Personal edit';
+  local.prompts[0].favorite = true;
+  const holiday = structuredClone(local.prompts.filter(p => p.category === 'Holiday'));
+  const before = structuredClone(saved);
+  // Reproduce the user's state: the newer catalog already appears to be checked.
+  assert.equal(engine.merge(saved, official, official, official).changed, false);
+  const decoded = engine.restoreLooseChangePresets(saved, official);
+  assert.equal(decoded.count, 4);
+  assert.deepEqual(saved, before, 'preview never mutates the saved library');
+  const result = JSON.parse(JSON.stringify(decoded.library));
+  const repaired = result.groups.find(g => g.id === 'loose-change').prompts;
+  const seasonal = repaired.findIndex(p => p.category === 'Holiday');
+  assert.deepEqual(repaired.slice(seasonal - 4, seasonal).map(p => p.id), expectedIds);
+  assert.deepEqual(repaired.slice(seasonal), holiday);
+  assert.equal(repaired[0].text, 'Personal edit');
+  assert.equal(repaired[0].favorite, true);
+  assert.deepEqual(result.groups.filter(g => g.id !== 'loose-change'), saved.groups.filter(g => g.id !== 'loose-change'));
+  assert.equal(engine.restoreLooseChangePresets(result, official).count, 0);
+  assert.equal(engine.restoreLooseChangePresets({groups: []}, official).count, 0);
+});
+
+test('a fresh offline install checkpoints its real seed without advancing an existing snapshot', () => {
+  const {engine, storage} = loadSync();
+  const key = 'greenbat-published-prompts-snapshot-v1';
+  const a = catalog([group('loose-change', [prompt('a', 'Original')])], 1);
+  const b = catalog([group('loose-change', [prompt('a', 'Original'), prompt('b','New preset')])], 2);
+  engine.checkpointFreshLibrary(a);
+  engine.checkpointFreshLibrary(b);
+  const installed = JSON.parse(storage.get(key));
+  assert.equal(installed.promptsRevision, 1);
+  assert.equal(engine.merge(a, installed, b, b).library.groups[0].prompts[1].id, 'b');
+});

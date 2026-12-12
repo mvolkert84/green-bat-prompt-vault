@@ -416,6 +416,7 @@ import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
         'greenbat-4th-movement-holiday-pack-2026-11'
       ].forEach(marker => localStorage.setItem(marker, 'applied'));
     } catch (e) { /* storage unavailable */ }
+    window.GreenBatPromptSync?.checkpointFreshLibrary(seed);
     return normalizeLibrary(seed);
   }
 
@@ -574,6 +575,11 @@ function renderHome() {
     if(!categories.includes(category)) category='All';
     const matched = g.prompts.filter(p=>(category==='All'||p.category===category)&&matchesPrompt({...p,groupName:g.name},q));
     const tags = [...new Set(g.prompts.map(p=>p.category))].slice(0,3);
+    const missingRelease = g.id === 'loose-change' && groupSection === 'prompts'
+      ? window.GreenBatPromptSync?.missingLooseChangePresets(data, seed)?.length || 0 : 0;
+    const recovery = missingRelease
+      ? '<p><button type="button" class="btn sm" data-action="restore-loose-change">Restore missing Loose Change presets (' + missingRelease + ')</button></p>'
+      : '';
     main.innerHTML =
       '<div class="group-layout">' +
       '<section class="mockup-crate-shell" style="--accent:' + color(g.color) + '">' +
@@ -609,6 +615,7 @@ function renderHome() {
       '<div class="filter-row" aria-label="Prompt category filters">' +
       categories.map(cat=>'<button type="button" class="filter-chip ' + (cat===category?'active':'') +
         '" data-category="' + escapeHTML(cat) + '" aria-pressed="' + (cat===category) + '">' + escapeHTML(cat) + '</button>').join('') + '</div></div>' : '') +
+      recovery +
       '<section class="prompt-stack mockup-track-list" aria-label="Style prompt soundboard">' +
         matched.map(p=>promptCard({...p,groupColor:g.color})).join('') +
       '</section>' +
@@ -847,6 +854,22 @@ function renderFavorites() {
         await promptCloud.sync();
         const result = promptCloud.status();
         toast(result.error ? 'Prompt update check failed: ' + result.error : 'Published prompts are up to date');
+        break;
+      }
+      case 'restore-loose-change': {
+        if (page !== 'group' || activeGroup !== 'loose-change') break;
+        const repaired = window.GreenBatPromptSync?.restoreLooseChangePresets(data, seed);
+        if (!repaired?.count) break;
+        const updated = normalizeLibrary(repaired.library);
+        try { localStorage.setItem(STORE, JSON.stringify(updated)); }
+        catch (_) { toast('Could not save the presets. Your library was not changed.'); break; }
+        data = updated;
+        query = '';
+        category = 'All';
+        expanded.clear();
+        render();
+        main.querySelector('[data-action="group-prompts"]')?.focus({preventScroll:true});
+        toast('Restored ' + repaired.count + ' Loose Change ' + (repaired.count === 1 ? 'preset' : 'presets'));
         break;
       }
       case 'restore-starter':

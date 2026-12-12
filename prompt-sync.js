@@ -4,6 +4,7 @@
   const SOURCE = 'https://raw.githubusercontent.com/mvolkert84/green-bat-prompt-vault/main/starter-data.json';
   const SNAPSHOT_KEY = 'greenbat-published-prompts-snapshot-v1';
   const FIELDS = ['title', 'category', 'text'];
+  const LOOSE_CHANGE_RELEASE = new Set(['loose-change-19','loose-change-20','loose-change-21','loose-change-22']);
   const clone = value => JSON.parse(JSON.stringify(value));
   const isId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
   const revision = value => Number.isSafeInteger(value?.promptsRevision) && value.promptsRevision > 0 ?
@@ -33,6 +34,42 @@
       }
     }
     return raw;
+  }
+
+  function addPrompt(group, prompt) {
+    const addition = {...clone(prompt), favorite: false};
+    const seasonalIndex = group.prompts.findIndex(p => p.category === 'Holiday');
+    const index = addition.category === 'Holiday' || seasonalIndex < 0 ? group.prompts.length : seasonalIndex;
+    group.prompts.splice(index, 0, addition);
+    return addition;
+  }
+
+  // This release predates reliable installation checkpoints. On an older
+  // library with a newer snapshot, missing can mean skipped or deleted.
+  // Offer a scoped, explicit import rather than silently undoing deletions.
+  function missingLooseChangePresets(library, catalog) {
+    if (!library?.groups?.some(g => g.id === 'loose-change')) return [];
+    const existingIds = new Set(library.groups.flatMap(g => g.prompts.map(p => p.id)));
+    const official = catalog?.groups?.find(g => g.id === 'loose-change')?.prompts || [];
+    return official.filter(p => LOOSE_CHANGE_RELEASE.has(p.id) && p.category !== 'Holiday' && !existingIds.has(p.id));
+  }
+
+  function restoreLooseChangePresets(library, catalog) {
+    const missing = missingLooseChangePresets(library, catalog);
+    if (!missing.length) return {library, count: 0};
+    const repaired = clone(library);
+    const group = repaired.groups.find(g => g.id === 'loose-change');
+    for (const prompt of missing) addPrompt(group, prompt);
+    return {library: repaired, count: missing.length};
+  }
+
+  function checkpointFreshLibrary(catalog) {
+    // A new installation actually contains the bundled presets. Retain that
+    // baseline immediately, even if the first network check is offline.
+    try {
+      if (!revision(catalog) || localStorage.getItem(SNAPSHOT_KEY) !== null) return;
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(validate(catalog)));
+    } catch (_) { /* Offline use and denied storage must not block startup. */ }
   }
 
   function merge(local, previous, published, bundled) {
@@ -74,12 +111,7 @@
         if (!current) {
           // If the user deleted a previously published preset, respect that deletion.
           if (oldPrompt) continue;
-          const addition = {...clone(publishedPrompt), favorite: false};
-          if (addition.category === 'Holiday') group.prompts.push(addition);
-          else {
-            const seasonalIndex = group.prompts.findIndex(p => p.category === 'Holiday');
-            group.prompts.splice(seasonalIndex < 0 ? group.prompts.length : seasonalIndex, 0, addition);
-          }
+          const addition = addPrompt(group, publishedPrompt);
           localPrompts.set(addition.id, addition);
           count++;
           continue;
@@ -148,5 +180,5 @@
     }
     return {start, sync, status: () => ({checkedAt: lastChecked, error: lastError})};
   }
-  window.GreenBatPromptSync = {create, merge, validate};
+  window.GreenBatPromptSync = {create, merge, validate, checkpointFreshLibrary, missingLooseChangePresets, restoreLooseChangePresets};
 })();

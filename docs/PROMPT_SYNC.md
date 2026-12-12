@@ -43,3 +43,7 @@ This file is public and contains approved band/group prompt presets only. The Cl
 6. In Settings, select **Check for prompt updates** if a refresh needs to be triggered manually.
 
 Published prompts are fetched from GitHub's public raw content service, not the Cloudflare music Worker. Therefore GitHub/network outages can delay updates without interrupting local prompt access.
+
+## Recover the December 8 Loose Change styles
+
+A legacy installation can have a current snapshot but still be missing Low Key Motion, Midnight Glide, Concrete Pocket, and Asphalt Swagger. Open **Loose Change → Style Prompts → Restore missing Loose Change presets** to add only absent styles from that release. It does not replace saved presets or restore a deleted group. Intentional deletions remain untouched by automatic checks. Once the installed baseline is recorded, newer approved additions continue to arrive automatically.

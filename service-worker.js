@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-after-hours-v8-private-drafts';
+const CACHE = 'green-bat-prompt-vault-after-hours-v9-loose-change-recovery';
 const ASSETS = [
   './',
   './index.html',
@@ -14,9 +14,9 @@ const ASSETS = [
   './lyrics-workspace.js?v=draft-sync-1',
   './draft-cloud.js?v=1',
   './prompt-vibe.js?v=quick-view-1',
-  './app.js?v=after-hours-3',
+  './app.js?v=loose-change-recovery-1',
   './starter-data.js?v=loose-change-smooth-urban-2026-12',
-  './prompt-sync.js?v=cloud-prompt-sync-2026-12',
+  './prompt-sync.js?v=loose-change-recovery-1',
   './manifest.webmanifest',
   './icons/vault-vinyl-192.png',
   './icons/vault-vinyl-512.png',
