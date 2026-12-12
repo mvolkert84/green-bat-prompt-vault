@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-after-hours-v9-loose-change-recovery';
+const CACHE = 'green-bat-prompt-vault-after-hours-v10-remember-device';
 const ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const ASSETS = [
   './vault-after-hours.css?v=4',
   './audio-tags.js?v=final-design-1',
   './cloud-config.js?v=1',
-  './cloud-client.js?v=draft-sync-1',
-  './music-library.js?v=draft-sync-1',
+  './cloud-client.js?v=remember-device-1',
+  './music-library.js?v=remember-device-1',
   './lyrics-sync.js?v=1',
   './lyrics-workspace.js?v=draft-sync-1',
   './draft-cloud.js?v=1',

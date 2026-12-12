@@ -130,10 +130,11 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
         cloud.ready ? 'Streaming library · automatically synced' : 'Connecting to cloud library…';
       return '<p class="music-cloud-status" role="status">' + esc(message) + '</p>';
     }
-    function adminDialog(trigger) {
+    async function adminDialog(trigger) {
+      const canRemember = await cloud.canRemember();
       showEditor('Cloud library administrator', '<form id="musicCloudLoginForm">' +
-        '<label class="field"><span>Administrator key</span><input name="token" type="password" autocomplete="off" required></label>' +
-        '<p class="music-form-note">Listeners do not need this key. It is never included in the APK.</p>' +
+        '<label class="field"><span>Administrator key</span><input name="token" type="password" autocomplete="current-password" required></label>' +
+        (canRemember ? '<label><input type="checkbox" name="remember"> Remember this device for 30 days</label>' : '') +
         '<p class="music-form-status" role="status"></p>' +
         '<button class="btn primary" type="submit">Sign in</button></form>', trigger);
     }
@@ -142,7 +143,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
       const status = form.querySelector('[role="status"]');
       button.disabled = true;
       try {
-        await cloud.signIn(form.elements.token.value);
+        await cloud.signIn(form.elements.token.value, Boolean(form.elements.remember?.checked));
         form.elements.token.value = '';
         finishEditor(form);
         refresh(musicGroup);
