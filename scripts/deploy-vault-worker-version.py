@@ -8,27 +8,39 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
-
 WORKER = "green-bat-prompt-vault"
 LIVE = "https://green-bat-prompt-vault.mvolkert84.workers.dev"
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
 
-opener = build_opener(NoRedirect())
+
+def receive(method, url, authorization=None, data=None, status_only=False):
+    options = ["curl", "--silent", "--show-error", "--proto", "=https",
+               "--connect-timeout", "8", "--max-time", "30", "--request", method,
+               "--write-out", "\n%{http_code}", "--header", "Accept: application/json",
+               "--config", "-"]
+    if status_only:
+        options += ["--output", "/dev/null"]
+    config = "url = " + json.dumps(url) + "\n"
+    if authorization:
+        config += "header = " + json.dumps("Authorization: Bearer " + authorization) + "\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        if data is not None:
+            body = Path(tmp)/"request.json"
+            body.write_text(json.dumps(data))
+            options += ["--header","Content-Type: application/json","--data-binary","@"+str(body)]
+        result = subprocess.run(options, input=config, text=True, capture_output=True)
+    if result.returncode != 0:
+        return 0, {}
+    body, _, status = result.stdout.rpartition("\n")
+    try:
+        payload = json.loads(body) if body and not status_only else {}
+    except ValueError:
+        payload = {}
+    return int(status), payload
 
 
 def public_read(path):
-    try:
-        with opener.open(Request(LIVE+path, headers={"Cache-Control": "no-cache"}), timeout=10) as response:
-            return response.status, (json.load(response) if path == "/health" else {})
-    except HTTPError as error:
-        return error.code, {}
-    except (URLError, TimeoutError, ValueError):
-        return 0, {}
+    return receive("GET",LIVE+path,status_only=path!="/health")
 
 
 def active(legacy_path, api):
@@ -75,8 +87,9 @@ def main():
         print(f"Validated bundled Vault Worker ({len(bundle())} bytes).")
         return
     status, health = public_read("/health")
-    if status != 200 or health.get("ok") is not True or public_read("/admin/drafts")[0] != 401:
-        raise RuntimeError("Existing live health or draft privacy could not be verified; no changes made.")
+    draft_status = public_read("/admin/drafts")[0]
+    if status != 200 or health.get("ok") is not True or draft_status != 401:
+        raise RuntimeError(f"Existing live health or draft privacy could not be verified ({status}/{draft_status}); no changes made.")
     if health.get("rememberDevice") is True:
         print("The new Worker is already live; not creating a duplicate deployment.")
         return
@@ -89,24 +102,11 @@ def main():
     version = "/workers/workers/" + WORKER + "/versions"
 
     def api(method, path, data=None):
-        headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
-        if data is not None:
-            headers["Content-Type"] = "application/json"
-        req = Request(prefix+path, data=json.dumps(data).encode() if data is not None else None,
-                      headers=headers, method=method)
-        try:
-            with opener.open(req, timeout=30) as response:
-                result = json.load(response)
-        except HTTPError as error:
-            try:
-                error_codes = [entry["code"] for entry in json.load(error).get("errors",[])
-                               if isinstance(entry.get("code"),int)]
-            except (ValueError, TypeError, KeyError):
-                error_codes = []
+        status, result = receive(method,prefix+path,authorization=token,data=data)
+        if status != 200 and status != 201:
+            error_codes = [entry["code"] for entry in result.get("errors",[]) if isinstance(entry.get("code"),int)]
             suffix = "/versions" if path.startswith(version) else "/deployments"
-            raise RuntimeError(f"Worker {method} {suffix} returned {error.code}, Cloudflare codes {error_codes}.") from None
-        except (URLError, TimeoutError, ValueError):
-            raise RuntimeError("Cloudflare did not return a usable response. Check active deployment before retrying.") from None
+            raise RuntimeError(f"Worker {method} {suffix} returned {status}, Cloudflare codes {error_codes}.")
         if result.get("success") is not True:
             raise RuntimeError("Cloudflare did not confirm the Worker operation.")
         return result["result"]
