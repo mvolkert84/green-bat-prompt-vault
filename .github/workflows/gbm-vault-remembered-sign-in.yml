@@ -1,0 +1,79 @@
+name: Publish GBM Vault remembered sign-in
+on:
+  push:
+    branches: [ops/gbm-vault-sign-in-dec12]
+    paths: [.github/workflows/gbm-vault-remembered-sign-in.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gbm-vault-sign-in-dec12
+  cancel-in-progress: false
+
+jobs:
+  existing-worker:
+    if: github.repository == 'mvolkert84/green-bat-prompt-vault' && github.ref == 'refs/heads/ops/gbm-vault-sign-in-dec12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_LOG_SANITIZE: 'true'
+    steps:
+      - name: Checkout the exact rollout commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Verify Vault and install the pinned deploy tool without credentials
+        run: |
+          npm run check
+          npm test
+          npm install --prefix "$RUNNER_TEMP/gbm-worker-cli" --no-audit --no-fund wrangler@4.92.0
+          "$RUNNER_TEMP/gbm-worker-cli/node_modules/.bin/wrangler" versions upload \
+            --config worker/wrangler.toml --name green-bat-prompt-vault --keep-vars --dry-run
+
+      - name: Publish only the existing Vault Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://green-bat-prompt-vault.mvolkert84.workers.dev'
+          BASELINE=$(curl -fsS --connect-timeout 5 --max-time 20 "$URL/health")
+          jq -e '.ok == true' <<< "$BASELINE" >/dev/null
+          if jq -e '.rememberDevice == true' <<< "$BASELINE" >/dev/null; then
+            echo 'The Worker update is already serving traffic. Skipping redeploy.'
+            exit 0
+          fi
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || ! "${CLOUDFLARE_ACCOUNT_ID:-}" =~ ^[0-9a-fA-F]{32}$ ]]; then
+            echo 'The two repository Actions secrets are required.' >&2
+            exit 1
+          fi
+          test "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$URL/admin/drafts")" = 401
+          W="$RUNNER_TEMP/gbm-worker-cli/node_modules/.bin/wrangler"
+          args=(--config worker/wrangler.toml --name green-bat-prompt-vault)
+          export WRANGLER_OUTPUT_FILE_PATH="$(mktemp)"
+          "$W" versions upload "${args[@]}" --keep-vars --message 'Remember sign-in on trusted devices'
+          VID=$(jq -rs '[.[] | select(.type == "version-upload" and .worker_name == "green-bat-prompt-vault")][-1].version_id' "$WRANGLER_OUTPUT_FILE_PATH")
+          [[ "$VID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]
+          unset WRANGLER_OUTPUT_FILE_PATH
+          "$W" versions deploy "${args[@]}" "${VID}@100%" --yes --message 'Enable remembered Vault sign-in'
+
+      - name: Check that remembered sign-in is live and private data remains protected
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://green-bat-prompt-vault.mvolkert84.workers.dev'
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 "$URL/health" | jq -e '.ok == true and .rememberDevice == true' >/dev/null; then
+              test "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$URL/admin/drafts")" = 401
+              test "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$URL/library")" = 200
+              echo 'Verified live Worker health, unauthorized draft protection, and catalog availability.'
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Cloudflare did not confirm the live version in time. Check the active deployment before retrying.' >&2
+          exit 1

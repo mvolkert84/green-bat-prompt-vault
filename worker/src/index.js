@@ -22,17 +22,64 @@ const blank = () => ({version:1, updatedAt:'', albums:[], tracks:[]});
 const validId = value => /^[a-zA-Z0-9_-]{1,100}$/.test(value || '');
 const positive = value => Math.max(0, Math.min(99999, Number(value) || 0));
 
-async function authenticated(request, env) {
-  if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32) return false;
+const SESSION_LIFETIME = 30 * 24 * 60 * 60 * 1000;
+const SESSION_PREFIX = 'owner-private/admin-sessions-v1/';
+const sessionPattern = /^gbms1_[a-f0-9]{64}$/;
+const namedOrigins = new Map([
+  ['https://mvolkert84.github.io', 'vault'],
+  ['https://localhost', 'vault'], // Installed Vault Android app
+  ['https://routeready-audio.bancheedesigns.chatgpt.site', 'export']
+]);
+const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,'0')).join('');
+const digest = value => crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+const hash = async value => hex(await digest(value));
+const adminHeader = request => {
   const header = request.headers.get('Authorization') || '';
-  if (!header.startsWith('Bearer ')) return false;
-  const encoder = new TextEncoder();
-  const [a, b] = await Promise.all([env.ADMIN_TOKEN, header.slice(7)].map(value =>
-    crypto.subtle.digest('SHA-256', encoder.encode(value))));
+  return header.startsWith('Bearer ') && header.length <= 4096 ? header.slice(7) : '';
+};
+
+async function matchesAdminKey(provided, env) {
+  if (!provided || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32) return false;
+  const [a,b] = await Promise.all([env.ADMIN_TOKEN, provided].map(digest));
   const x = new Uint8Array(a), y = new Uint8Array(b);
   let difference = 0;
   for (let i = 0; i < x.length; i++) difference |= x[i] ^ y[i];
   return difference === 0;
+}
+async function keyGeneration(env) {
+  // An existing admin key change invalidates older sessions. The key itself
+  // is not stored with the session, and encryption is not changed here.
+  return hash('gbm-admin-session-generation-v1:' + env.ADMIN_TOKEN);
+}
+async function authorize(request, env, key) {
+  if (!sessionPattern.test(key)) return await matchesAdminKey(key, env) ? {scope:'vault'} : null;
+  const origin = request.headers.get('Origin') || '';
+  const scope = namedOrigins.get(origin);
+  if (!scope || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32) return null;
+  const path = SESSION_PREFIX + await hash(key);
+  const object = await env.MUSIC_BUCKET.get(path);
+  if (!object) return null;
+  const session = await object.json();
+  if (!Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now() || session.generation !== await keyGeneration(env)) {
+    await env.MUSIC_BUCKET.delete(path);
+    return null;
+  }
+  if (session.origin !== origin || session.scope !== scope) return null;
+  return {scope, path};
+}
+async function createDeviceSession(request, env, key) {
+  if (sessionPattern.test(key) || !await matchesAdminKey(key, env)) {
+    return fail('Administrator authorization required', 401);
+  }
+  const origin = request.headers.get('Origin') || '';
+  const scope = namedOrigins.get(origin);
+  if (!scope) return fail('Remembering sign-in is not supported in this app', 403);
+  const token = 'gbms1_' + hex(crypto.getRandomValues(new Uint8Array(32)));
+  const expiresAt = Date.now() + SESSION_LIFETIME;
+  await env.MUSIC_BUCKET.put(SESSION_PREFIX + await hash(token),
+    JSON.stringify({expiresAt, scope, origin, generation:await keyGeneration(env)}),
+    {httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+  return json({token, expiresAt}, 201);
 }
 async function catalog(env) {
   const object = await env.MUSIC_BUCKET.get(CATALOG);
@@ -158,13 +205,30 @@ async function handler(request, env) {
   if (!env.MUSIC_BUCKET) return fail('MUSIC_BUCKET binding missing', 503);
   const url = new URL(request.url);
   const path = url.pathname;
-  if (path === '/health' && request.method === 'GET') return json({ok:true});
-  if (path === '/library' && request.method === 'GET') return json(await catalog(env));
+  if (path === '/health' && request.method === 'GET') return json({ok:true,rememberDevice:true});
+  if (path === '/library' && request.method === 'GET') {
+    const library = await catalog(env);
+    library.tracks = library.tracks.map(({exportSession:_, ...track}) => track);
+    return json(library);
+  }
   if (path.startsWith('/audio/') && request.method === 'GET') {
     return stream(request, env, decodeURIComponent(path.slice(7)));
   }
   if (!path.startsWith('/admin/')) return fail('Not found', 404);
-  if (!await authenticated(request, env)) return fail('Administrator authorization required', 401);
+  const key = adminHeader(request);
+  if (path === '/admin/session' && request.method === 'POST') return createDeviceSession(request, env, key);
+  const authorization = await authorize(request, env, key);
+  if (!authorization) return fail('Administrator authorization required', 401);
+  if (path === '/admin/session' && request.method === 'DELETE') {
+    if (authorization.path) await env.MUSIC_BUCKET.delete(authorization.path);
+    return json({signedOut:true});
+  }
+  if (authorization.scope === 'export' &&
+      !(path === '/admin/session' && request.method === 'GET') &&
+      !(path === '/admin/tracks' && request.method === 'POST') &&
+      !(request.method === 'PATCH' && /^\/admin\/tracks\/[a-zA-Z0-9_-]+$/.test(path))) {
+    return fail('This sign-in can only export tracks', 403);
+  }
   if (path === '/admin/drafts') return privateDrafts(request, env);
   if (path === '/admin/session' && request.method === 'GET') return json({admin:true});
 
@@ -180,6 +244,7 @@ async function handler(request, env) {
     if (!contentTypes.has(type)) return fail('Use MP3, M4A, AAC, WAV, FLAC, OGG or WebM audio');
     const id = crypto.randomUUID();
     const track = trackData(form, id);
+    if (authorization.scope === 'export') track.exportSession = authorization.path.slice(SESSION_PREFIX.length);
     if (!validId(track.groupId)) return fail('Invalid group');
     const library = await catalog(env);
     if (track.albumId && !library.albums.some(a => a.id === track.albumId && a.groupId === track.groupId)) {
@@ -195,7 +260,8 @@ async function handler(request, env) {
       await env.MUSIC_BUCKET.delete(AUDIO_PREFIX + id);
       throw error;
     }
-    return json({track}, 201);
+    const {exportSession:_, ...publicTrack} = track;
+    return json({track:publicTrack}, 201);
   }
   if (path === '/admin/albums' && request.method === 'POST') {
     const body = await request.json();
@@ -220,6 +286,10 @@ async function handler(request, env) {
     const library = await catalog(env);
     const track = library.tracks.find(t => t.id === trackMatch[1]);
     if (!track) return fail('Track not found', 404);
+    if (authorization.scope === 'export' &&
+        track.exportSession !== authorization.path.slice(SESSION_PREFIX.length)) {
+      return fail('This sign-in can only finalize its own uploads', 403);
+    }
     if (request.method === 'PATCH') {
       const body = await request.json();
       const albumId = safe(body.albumId, 100);
@@ -236,7 +306,8 @@ async function handler(request, env) {
       if (body.lyrics !== undefined) track.lyrics = safe(body.lyrics, 50000);
       if (artwork !== undefined) track.artwork = artwork;
       await save(env, library);
-      return json({track});
+      const {exportSession:_, ...publicTrack} = track;
+      return json({track:publicTrack});
     }
     library.tracks = library.tracks.filter(t => t.id !== track.id);
     await save(env, library);

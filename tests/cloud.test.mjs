@@ -114,3 +114,64 @@ test('public catalog, private write, stream range and synchronized edits', async
   response = await call('/audio/' + id, env);
   assert.equal(response.status, 404);
 });
+
+const vaultOrigin = 'https://mvolkert84.github.io';
+const exportOrigin = 'https://routeready-audio.bancheedesigns.chatgpt.site';
+const withSession = (token, origin) => ({Authorization:'Bearer ' + token, Origin:origin});
+const freshVault = () => ({MUSIC_BUCKET:fakeR2(),ADMIN_TOKEN:token});
+
+test('only a valid admin key can enroll a supported app; four digit keys never work', async () => {
+  const env = freshVault();
+  for (const headers of [{Origin:vaultOrigin},withSession('1234',vaultOrigin)]) {
+    assert.equal((await call('/admin/session',env,'POST',undefined,headers)).status,401);
+  }
+  assert.equal((await call('/admin/session',env,'POST',undefined,withSession(token,'https://unrelated.example'))).status,403);
+  const result = await call('/admin/session',env,'POST',undefined,withSession(token,vaultOrigin));
+  assert.equal(result.status,201);
+  assert.equal(result.headers.get('Cache-Control'),'no-store');
+  const session = await result.json();
+  assert.match(session.token,/^gbms1_[a-f0-9]{64}$/);
+  assert.ok(session.expiresAt > Date.now() + 29*24*60*60*1000);
+  const [file,record] = [...env.MUSIC_BUCKET.files][0];
+  assert.ok(!file.includes(session.token));
+  assert.ok(!decoder.decode(record.bytes).includes(token));
+  const headers = withSession(session.token,vaultOrigin);
+  assert.equal((await call('/admin/session',env,'GET',undefined,headers)).status,200);
+  assert.equal((await call('/admin/session',env,'POST',undefined,headers)).status,401);
+  assert.equal((await call('/admin/drafts',env,'GET',undefined,headers)).status,200);
+  assert.equal((await call('/admin/drafts',env,'GET',undefined,withSession(session.token,exportOrigin))).status,401);
+  assert.equal((await call('/admin/session',env,'DELETE',undefined,headers)).status,200);
+  assert.equal((await call('/admin/session',env,'GET',undefined,headers)).status,401);
+});
+test('expiry invalidates a remembered sign-in and leaves the old admin sign-in working', async () => {
+  const env = freshVault();
+  const create = await call('/admin/session',env,'POST',undefined,withSession(token,vaultOrigin));
+  const session = await create.json();
+  const [file,record] = [...env.MUSIC_BUCKET.files][0];
+  const contents = JSON.parse(decoder.decode(record.bytes));
+  await env.MUSIC_BUCKET.put(file,JSON.stringify({...contents,expiresAt:Date.now()-1}));
+  assert.equal((await call('/admin/session',env,'GET',undefined,withSession(session.token,vaultOrigin))).status,401);
+  assert.equal((await call('/admin/session',env,'GET',undefined,auth)).status,200);
+});
+test('TrackReady remembered sign-in can add songs but not read drafts, edit other uploads, or delete', async () => {
+  const env = freshVault();
+  const get = async () => {
+    const r = await call('/admin/session',env,'POST',undefined,withSession(token,exportOrigin));
+    return withSession((await r.json()).token,exportOrigin);
+  };
+  const headers = await get();
+  assert.equal((await call('/admin/drafts',env,'GET',undefined,headers)).status,403);
+  const form = new FormData();
+  form.append('groupId','vertigo');
+  form.append('title','Safe Test');
+  form.append('file',new Blob(['test'],{type:'audio/mpeg'}),'test.mp3');
+  const created = await call('/admin/tracks',env,'POST',form,headers);
+  assert.equal(created.status,201);
+  const {track} = await created.json();
+  assert.equal(track.exportSession,undefined);
+  const path = '/admin/tracks/' + track.id;
+  assert.equal((await call(path,env,'DELETE',undefined,headers)).status,403);
+  assert.equal((await call(path,env,'PATCH','{}',await get())).status,403);
+  assert.equal((await call(path,env,'PATCH',JSON.stringify({artwork:'data:image/png;base64,AAAA'}),headers)).status,200);
+  assert.equal((await (await call('/library',env)).json()).tracks[0].exportSession,undefined);
+});
