@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const source = JSON.parse(fs.readFileSync(new URL('../starter-data.json', import.meta.url), 'utf8'));
 const bundledScript = fs.readFileSync(new URL('../starter-data.js', import.meta.url), 'utf8');
-const bundled = JSON.parse(bundledScript.replace(/^window\\.GREEN_BAT_STARTER\\s*=\\s*/, '').replace(/;\\s*$/, ''));
+const bundled = JSON.parse(bundledScript.replace(/^window\.GREEN_BAT_STARTER\s*=\s*/, '').replace(/;\s*$/, ''));
 const vibeSource = fs.readFileSync(new URL('../prompt-vibe.js', import.meta.url), 'utf8');
 const appSource = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
