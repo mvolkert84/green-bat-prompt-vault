@@ -180,11 +180,50 @@ import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
     return library;
   }
 
+
+  // One-time approved Pillars sound replacement. Backup first; retain personal
+  // additions, holiday styles, group artwork, local songs and all other groups.
+  function replacePillarsStreetRnb(library) {
+    const marker = 'greenbat-pillars-street-rnb-rebuild-2026-12';
+    const backupKey = 'greenbat-pillars-before-street-rnb-rebuild-2026-12';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const target = library.groups.find(group => group.id === 'pillars');
+      const official = seed.groups.find(group => group.id === 'pillars');
+      if (!target || !official) return library; // Never restore a deleted group.
+      const replacements = official.prompts.filter(prompt => prompt.category !== 'Holiday');
+      if (replacements.length !== 12) return library; // Reject partial bundles.
+      // Write a recoverable copy of the complete previous prompt list before changing it.
+      if (!localStorage.getItem(backupKey)) {
+        localStorage.setItem(backupKey, JSON.stringify(target.prompts));
+      }
+      const active = new Map(target.prompts.map(prompt => [prompt.id, prompt]));
+      const retired = /^pillars-(?:2026-11-(?:[1-9]|1[0-2])|[1-3])$/;
+      const personal = target.prompts.filter(prompt =>
+        prompt.category !== 'Holiday' && !retired.test(prompt.id));
+      const holiday = target.prompts.filter(prompt => prompt.category === 'Holiday');
+      target.prompts = [
+        ...replacements.map(prompt => normalizePrompt({
+          ...prompt, favorite: active.get(prompt.id)?.favorite ?? prompt.favorite
+        })),
+        ...personal,
+        ...holiday
+      ];
+      target.genre = official.genre;
+      target.description = official.description;
+      localStorage.setItem(STORE, JSON.stringify(library));
+      localStorage.setItem(marker, 'applied');
+    } catch (e) { /* Retain the original library when device storage fails. */ }
+    return library;
+  }
+
   // Replace the retired Pillars presets once on existing devices.
   // Back up the prior local Pillars library before replacement, including custom edits.
   // Never recreate a deliberately deleted group or change any other music group.
   function replacePillarsPack(library) {
     const marker = 'greenbat-pillars-rebuild-2026-11';
+    // Newer Pillars rebuild already replaces these presets and preserves additions.
+    try { if (localStorage.getItem('greenbat-pillars-street-rnb-rebuild-2026-12') === 'applied') return library; } catch (_) {}
     try {
       if (localStorage.getItem(marker) === 'applied') return library;
       const target = library.groups.find(group => group.id === 'pillars');
@@ -383,6 +422,7 @@ import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
       applyLooseChangeFunkRockRebuild,
       addApprovedAfterDarkPack,
       applyEverAfterRebuild,
+      replacePillarsStreetRnb,
       replacePillarsPack,
       addApprovedOblivionPack,
       addApprovedAlanWalkerPack,
@@ -410,6 +450,7 @@ import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
         'greenbat-after-dark-pack-2026-11',
         'greenbat-ever-after-rebuild-2026-11',
         'greenbat-pillars-rebuild-2026-11',
+        'greenbat-pillars-street-rnb-rebuild-2026-12',
         'greenbat-oblivion-pack-2026-11',
         'greenbat-alan-walker-band-pack-2026-11',
         'greenbat-4th-movement-rebuild-2026-11',
