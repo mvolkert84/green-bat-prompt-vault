@@ -1,4 +1,4 @@
-import {describePrompt} from './prompt-vibe.js?v=quick-view-1';
+import {describePrompt} from './prompt-vibe.js?v=pillars-street-rnb-2026-12';
 
 (() => {
   'use strict';
