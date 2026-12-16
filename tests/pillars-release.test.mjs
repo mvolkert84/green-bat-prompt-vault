@@ -45,7 +45,7 @@ test('approved Pillars regular presets match all 12 user-supplied texts exactly'
     assert.match(prompt.text, new RegExp('\\b' + bpm + ' BPM\\b'));
     assert.equal(fingerprint(prompt.text), hash, title + ' must match approved prompt text');
     assert.ok(prompt.text.length <= 1000, title);
-    assert.doesNotMatch(prompt.text, /\\b(?:ludacris|travis scott|lil jon|crunk|concert|crowd|audience|applause|onstage|live[- ]band)\\b/i, title);
+    assert.doesNotMatch(prompt.text, /\b(?:ludacris|travis scott|lil jon|crunk|concert|crowd|audience|applause|onstage|live[- ]band)\b/i, title);
   }
   assert.deepEqual(regular.map(p => p.category),
     ['Core','Core','Core','Core','EDM','EDM','Trap','Trap','Anthem','Hype','Smooth Jam','Smooth Jam']);
@@ -54,7 +54,7 @@ test('approved Pillars regular presets match all 12 user-supplied texts exactly'
 test('Pillars display notes match the revised approved texts', () => {
   const pillars = source.groups.find(g => g.id === 'pillars');
   const entries = new Map();
-  for (const line of vibeSource.split('\\n')) {
+  for (const line of vibeSource.split('\n')) {
     if (!line.trimStart().startsWith('["pillars-2026-11-')) continue;
     const tokens = JSON.parse(line.trim().replace(/,$/, ''));
     entries.set(tokens[0], tokens);
@@ -68,11 +68,11 @@ test('Pillars display notes match the revised approved texts', () => {
 });
 
 test('new Pillars migration backs up device presets, retains holidays and personal additions', () => {
-  assert.match(appSource, /function replacePillarsStreetRnb\\(library\\)/);
+  assert.match(appSource, /function replacePillarsStreetRnb\(library\)/);
   assert.match(appSource, /greenbat-pillars-before-street-rnb-rebuild-2026-12/);
-  assert.match(appSource, /const holiday = target\\.prompts\\.filter\\(prompt => prompt\\.category === 'Holiday'\\)/);
-  assert.match(appSource, /const personal = target\\.prompts\\.filter/);
-  assert.match(appSource, /localStorage\\.setItem\\(backupKey, JSON\\.stringify\\(target\\.prompts\\)\\)/);
+  assert.match(appSource, /const holiday = target\.prompts\.filter\(prompt => prompt\.category === 'Holiday'\)/);
+  assert.match(appSource, /const personal = target\.prompts\.filter/);
+  assert.match(appSource, /localStorage\.setItem\(backupKey, JSON\.stringify\(target\.prompts\)\)/);
   assert.ok(appSource.indexOf('      replacePillarsStreetRnb,') < appSource.indexOf('      replacePillarsPack,'));
   assert.equal(source.groups.reduce((sum, g) => sum + g.prompts.length, 0), 126);
   assert.equal(source.groups.find(g=>g.id==='loose-change').prompts.filter(p=>p.category==='Holiday').length, 6);
