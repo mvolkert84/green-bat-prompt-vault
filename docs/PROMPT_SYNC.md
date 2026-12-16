@@ -47,3 +47,7 @@ Published prompts are fetched from GitHub's public raw content service, not the 
 ## Recover the December 8 Loose Change styles
 
 A legacy installation can have a current snapshot but still be missing Low Key Motion, Midnight Glide, Concrete Pocket, and Asphalt Swagger. Open **Loose Change → Style Prompts → Restore missing Loose Change presets** to add only absent styles from that release. It does not replace saved presets or restore a deleted group. Intentional deletions remain untouched by automatic checks. Once the installed baseline is recorded, newer approved additions continue to arrive automatically.
+
+## Pillars street hip-hop and R&B replacement (December 2026)
+
+The published Pillars pack keeps its 12 stable preset IDs while replacing every regular prompt with the approved street hip-hop, psychedelic rap, and R&B styles. The `promptsRevision` release increases to `2026121501`. Previously installed sync-capable clients update untouched standard presets from the public catalog. Newly updated app code also runs the one-time `greenbat-pillars-street-rnb-rebuild-2026-12` migration, backing up the prior device list in `greenbat-pillars-before-street-rnb-rebuild-2026-12` before replacing official styles; holiday and personal additions remain intact. This keeps cloud music and lyrics outside the prompt update. Older APKs with a previous sync client may retain personally edited legacy text until an updated app is installed; use an updated app build to enforce the complete replacement while saving the backup.
