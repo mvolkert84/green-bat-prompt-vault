@@ -1,4 +1,4 @@
-const CACHE = 'green-bat-prompt-vault-after-hours-v10-remember-device';
+const CACHE = 'green-bat-prompt-vault-after-hours-v11-pillars-street-rnb';
 const ASSETS = [
   './',
   './index.html',
@@ -13,9 +13,9 @@ const ASSETS = [
   './lyrics-sync.js?v=1',
   './lyrics-workspace.js?v=draft-sync-1',
   './draft-cloud.js?v=1',
-  './prompt-vibe.js?v=quick-view-1',
-  './app.js?v=loose-change-recovery-1',
-  './starter-data.js?v=loose-change-smooth-urban-2026-12',
+  './prompt-vibe.js?v=pillars-street-rnb-2026-12',
+  './app.js?v=pillars-street-rnb-2026-12',
+  './starter-data.js?v=pillars-street-rnb-2026-12',
   './prompt-sync.js?v=loose-change-recovery-1',
   './manifest.webmanifest',
   './icons/vault-vinyl-192.png',
