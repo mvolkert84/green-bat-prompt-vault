@@ -39,6 +39,7 @@ A mobile-first installable web app for listening to Green Bat Music and collecti
 - A persistent player and full-size turntable view with embedded lyrics when available
 - 10 music groups: Vertigo, After Dark, Loose Change, Ever After Project, Pillars, State of Tension, Enter The End, 4th Movement, Oblivion, Alan Walker Band
 - 126 editable starter prompts across core styles and alternate variations
+- Pillars includes 12 approved regular prompts: 4 Core, 2 EDM, 2 Trap, 1 Anthem, 1 Hype, and 2 Smooth Jam. The December 2026 collection replaces the Southern/crunk styles while retaining the same preset IDs for device updates.
 - Loose Change includes 16 regular studio-produced modern funk-rock variations (including 2 laid-back and 2 urban funk additions) and 6 separately labeled Holiday prompts with vintage-red descriptions. A one-time update revises untouched old presets while preserving local edits and favorites; the previous device library is backed up for recovery.
 - One-tap **Copy**; searchable groups and style prompts; category filters; star favorites
 - Add, edit and remove music groups or style prompts
