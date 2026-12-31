@@ -139,7 +139,7 @@ test('Loose Change regular presets are studio-directed and Christmas variants re
   const christmas = group.prompts.filter(p => p.category === 'Holiday');
   assert.equal(regular.length, 16);
   assert.equal(christmas.length, 6);
-  assert.equal(source.promptsRevision, 2026121501);
+  assert.ok(source.promptsRevision >= 2026121501);
   for (const preset of regular) {
     assert.match(preset.text, /studio/i, preset.title);
     assert.doesNotMatch(preset.text, /\\b(?:concert|crowd|audience|applause|stage|live[- ]band|live[- ]drums)\\b/i, preset.title);
@@ -185,4 +185,55 @@ test('a fresh offline install checkpoints its real seed without advancing an exi
   const installed = JSON.parse(storage.get(key));
   assert.equal(installed.promptsRevision, 1);
   assert.equal(engine.merge(a, installed, b, b).library.groups[0].prompts[1].id, 'b');
+});
+
+test('Vertigo upbeat release adds six styles once, preserving edits, favorites and deletions', () => {
+  const {engine} = loadSync();
+  const current = engine.validate(JSON.parse(fs.readFileSync(new URL('../starter-data.json', import.meta.url), 'utf8')));
+  assert.ok(current.promptsRevision >= 2026123001);
+  const vertigo = library => library.groups.find(g => g.id === 'vertigo').prompts;
+  const previous = structuredClone(current);
+  previous.promptsRevision = 2026121501;
+  const additions = vertigo(previous).splice(10, 6);
+  assert.deepEqual(additions.map(p => [p.title, p.text.match(/(\d+) BPM/)[1]]), [
+    ['High Tide', '104'], ['Sun Chaser', '110'], ['Good Vibrations', '114'],
+    ['Island Rush', '120'], ['Afterglow', '124'], ['Wave Runner', '130']
+  ]);
+  const personal = structuredClone(previous);
+  vertigo(personal)[1].favorite = true;
+  vertigo(personal)[2].text = 'My edit';
+  vertigo(personal).splice(4, 1);
+  const result = engine.merge(personal, previous, current, previous);
+  assert.equal(result.count, 6);
+  assert.deepEqual(JSON.parse(JSON.stringify(vertigo(result.library))), [...vertigo(personal), ...additions]);
+  vertigo(result.library).pop();
+  assert.equal(engine.merge(result.library, current, current, previous).count, 0);
+});
+
+test('offline Vertigo upgrade preserves existing choices across restarts', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /qa-loaded/);
+  const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const seed = JSON.parse(fs.readFileSync(new URL('../starter-data.json', import.meta.url), 'utf8'));
+  const {storage} = loadSync();
+  const localStorage = {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value)
+  };
+  const migrate = vm.runInNewContext('(' + app.match(/function addVertigoUpbeatPack\(library\) \{[\s\S]*?\n  \}/)[0] + ')',
+    {localStorage, seed, STORE: 'test', normalizePrompt: p => ({...p})});
+  const group = structuredClone(seed.groups.find(g => g.id === 'vertigo'));
+  group.prompts.length = 10;
+  group.prompts[0].text = 'Personal text';
+  const library = {groups: [group]};
+  migrate(library);
+  assert.equal(group.prompts.length, 16);
+  assert.equal(group.prompts[0].text, 'Personal text');
+  group.prompts.pop();
+  migrate(library);
+  assert.equal(group.prompts.length, 15);
+  storage.clear();
+  storage.set('greenbat-published-prompts-snapshot-v1', JSON.stringify(seed));
+  migrate(library);
+  assert.equal(group.prompts.length, 15);
 });

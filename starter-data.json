@@ -88,6 +88,54 @@
           "text": "Uplifting modern reggae-pop blended with vintage rocksteady, warm Caribbean soul and subtle classic ska influences. Bouncy melodic bass guitar, crisp offbeat rhythm guitar, playful piano accents, tight live drums, warm organ and restrained brass responses from trumpet and trombone. Smooth soulful male lead with confident melodic phrasing, lively backing harmonies and infectious singalong choruses. Bright rhythmic movement, timeless positivity and genuine live-band chemistry. Modern, clean studio production preserves the character of vintage instruments without sounding retro or theatrical. No novelty ska exaggeration, crowded horn arrangements or overproduced pop effects.",
           "favorite": false,
           "origin": "user"
+        },
+        {
+          "id": "vertigo-11",
+          "title": "High Tide",
+          "category": "Reggaeton",
+          "text": "Upbeat minimalist reggae-pop at 104 BPM with infectious reggaeton bounce and warm Caribbean energy. Tight offbeat electric guitar chops, punchy dembow percussion, rolling melodic bass guitar, crisp rimshots, shakers and playful piano accents. Smooth confident male vocals with rhythmic conversational verses and instantly memorable melodic choruses. Bright vocal harmonies, subtle dub delays and catchy instrumental responses. Continuous forward momentum with an effortless island swagger. Uplifting, carefree and emotionally genuine. Clean spacious studio production with punchy drums and warm organic instrumentation. No slow intros, trap beats or heavy EDM drops.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "vertigo-12",
+          "title": "Sun Chaser",
+          "category": "Dancehall",
+          "text": "Energetic reggae-pop at 110 BPM fused with modern dancehall rhythms and subtle reggaeton percussion. Bouncy syncopated basslines, bright muted guitar chops, crisp kicks, snappy snares, rolling percussion and infectious rhythmic keyboard stabs. Smooth melodic male vocals with playful rhythmic delivery, short catchy phrases and uplifting singalong choruses. Layered backing vocals and tasteful call-and-response hooks. Immediate groove from the opening beat, maintaining lively momentum throughout. Sunny coastal freedom, spontaneous adventures and positive energy. Minimalist modern studio production with natural Caribbean warmth and strong rhythmic clarity.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "vertigo-13",
+          "title": "Good Vibrations",
+          "category": "Funk / R&B",
+          "text": "Upbeat reggae-pop at 114 BPM blended with infectious funk grooves and classic 90s R&B soul. Bouncy syncopated bass guitar, tight muted funk guitar riffs, crisp reggae offbeat chords, punchy acoustic drums, rhythmic clavinet, warm Rhodes piano and playful percussion. Smooth charismatic male vocals with soulful melodic phrasing, rhythmic swagger and rich backing harmonies. Catchy pre-choruses build into irresistible uplifting hooks. Short instrumental breaks showcasing bass and guitar interplay. Feel-good island energy with a sophisticated danceable groove. Organic instrumentation, minimalist arrangements and polished contemporary studio production.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "vertigo-14",
+          "title": "Island Rush",
+          "category": "Tropical House",
+          "text": "High-energy reggae-pop at 120 BPM fused with tropical house and subtle reggaeton rhythms. Driving four-on-the-floor kick, bouncing melodic bass, crisp offbeat reggae guitar, syncopated hand percussion, bright piano chords and playful plucked synth melodies. Smooth expressive male vocals with catchy rhythmic verses and explosive uplifting melodic choruses. Short energetic buildups transition into infectious instrumental dance hooks driven by guitar and tropical percussion. Sun-soaked island atmosphere, freedom, celebration and positive energy. Maintain organic reggae character throughout. Clean punchy studio production with minimal layering and no aggressive festival EDM drops.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "vertigo-15",
+          "title": "Afterglow",
+          "category": "Melodic House",
+          "text": "Melodic house and minimalist reggae-pop fusion at 124 BPM. Steady driving house kick, warm rolling bassline, rhythmic offbeat electric guitar, shimmering synth arpeggios, syncopated percussion and spacious dub echoes. Smooth soulful male lead vocals with intimate rhythmic verses and soaring emotionally uplifting choruses. Hypnotic instrumental hooks, subtle filtered transitions and evolving melodic layers maintain continuous danceable momentum. Warm sunset atmosphere transitioning into vibrant nighttime island energy. Emotionally rich, euphoric and effortlessly groovy. Polished spacious studio production with controlled low end, organic reggae textures and restrained electronic arrangements.",
+          "favorite": false,
+          "origin": "approved"
+        },
+        {
+          "id": "vertigo-16",
+          "title": "Wave Runner",
+          "category": "UK Garage",
+          "text": "Fast upbeat reggae-pop at 130 BPM fused with modern UK garage, shuffled two-step percussion and subtle dancehall influence. Punchy syncopated kicks, crisp snares, rapid shuffled hi-hats, bouncing sub-bass, tight reggae guitar chops and playful keyboard stabs. Smooth relaxed male vocals floating effortlessly above the energetic rhythm, with melodic conversational verses and infectious uplifting choruses. Rhythmic vocal chops and short dub echoes enhance instrumental transitions. Bright, youthful island energy with continuous movement and modern urban dance appeal. Minimalist production, clean bass separation and dynamic percussion. No aggressive dubstep, rapid-fire rapping or heavy distortion.",
+          "favorite": false,
+          "origin": "approved"
         }
       ]
     },
@@ -1110,5 +1158,5 @@
       ]
     }
   ],
-  "promptsRevision": 2026121501
+  "promptsRevision": 2026123001
 }

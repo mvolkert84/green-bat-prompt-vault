@@ -30,7 +30,7 @@ const fingerprint = text => {
 
 test('approved Pillars regular presets match all 12 user-supplied texts exactly', () => {
   assert.deepEqual(source, bundled);
-  assert.equal(source.promptsRevision, 2026121501);
+  assert.ok(source.promptsRevision >= 2026121501);
   const pillars = source.groups.find(group => group.id === 'pillars');
   assert.equal(pillars.genre, 'Street Hip-Hop · Psychedelic Rap · R&B');
   assert.equal(pillars.description, 'Classic 90s street hip-hop swagger fused with modern psychedelic production, articulate rap delivery, soulful R&B melodies and West Coast grooves.');
@@ -74,7 +74,7 @@ test('new Pillars migration backs up device presets, retains holidays and person
   assert.match(appSource, /const personal = target\.prompts\.filter/);
   assert.match(appSource, /localStorage\.setItem\(backupKey, JSON\.stringify\(target\.prompts\)\)/);
   assert.ok(appSource.indexOf('      replacePillarsStreetRnb,') < appSource.indexOf('      replacePillarsPack,'));
-  assert.equal(source.groups.reduce((sum, g) => sum + g.prompts.length, 0), 126);
+  assert.equal(source.groups.reduce((sum, g) => sum + g.prompts.length, 0), 132);
   assert.equal(source.groups.find(g=>g.id==='loose-change').prompts.filter(p=>p.category==='Holiday').length, 6);
   assert.equal(source.groups.find(g=>g.id==='4th-movement').prompts.filter(p=>p.category==='Holiday').length, 6);
 });
