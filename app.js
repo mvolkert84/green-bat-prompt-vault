@@ -1,4 +1,4 @@
-import {describePrompt} from './prompt-vibe.js?v=pillars-street-rnb-2026-12';
+import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
 
 (() => {
   'use strict';
@@ -90,6 +90,29 @@ import {describePrompt} from './prompt-vibe.js?v=pillars-street-rnb-2026-12';
       // The marker prevents deleted pack prompts reappearing on subsequent launches.
       localStorage.setItem(marker, 'applied');
     } catch (e) { /* best-effort upgrade; keep the in-memory library usable */ }
+    return library;
+  }
+
+  // Existing offline libraries may have no sync snapshot. Respect removals
+  // if this device already received the upbeat styles through online sync.
+  function addVertigoUpbeatPack(library) {
+    const marker = 'greenbat-vertigo-upbeat-2026-12';
+    try {
+      if (localStorage.getItem(marker) === 'applied') return library;
+      const snapshot = JSON.parse(localStorage.getItem('greenbat-published-prompts-snapshot-v1'));
+      const target = library.groups.find(group => group.id === 'vertigo');
+      const original = seed.groups.find(group => group.id === 'vertigo');
+      if (target && original && !(snapshot?.promptsRevision >= 2026123001)) {
+        const ids = new Set(target.prompts.map(prompt => prompt.id));
+        const additions = original.prompts.filter(prompt =>
+          /^vertigo-1[1-6]$/.test(prompt.id) && !ids.has(prompt.id));
+        if (additions.length) {
+          target.prompts.push(...additions.map(normalizePrompt));
+          localStorage.setItem(STORE, JSON.stringify(library));
+        }
+      }
+      localStorage.setItem(marker, 'applied');
+    } catch (_) { /* Keep the current library available if storage fails. */ }
     return library;
   }
 
@@ -416,6 +439,7 @@ import {describePrompt} from './prompt-vibe.js?v=pillars-street-rnb-2026-12';
   function getSaved() {
     const migrations = [
       addApprovedVertigoPack,
+      addVertigoUpbeatPack,
       addApprovedEtePack,
       addApprovedLooseChangePack,
       addApprovedLooseChangeHolidayPack,
@@ -443,6 +467,7 @@ import {describePrompt} from './prompt-vibe.js?v=pillars-street-rnb-2026-12';
     try {
       [
         'greenbat-vertigo-pack-2026-11',
+        'greenbat-vertigo-upbeat-2026-12',
         'greenbat-ete-pack-2026-11',
         'greenbat-loose-change-pack-2026-11',
         'greenbat-loose-change-holiday-pack-2026-11',
