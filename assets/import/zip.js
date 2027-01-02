@@ -26,11 +26,15 @@ export async function inspect(file) {
     if(name.endsWith('/'))continue;
     const match=/^(Vertigo|Loose Change) - (.+)\.mp3$/i.exec(name.split('/').pop());
     if(!match)throw Error('Unexpected file in batch: '+name);
-    const [,artist,title]=match;
+    const [,artist,rawTitle]=match;
+    // Drive's ZIP export replaces this title's apostrophe with an underscore.
+    // Scope the correction to the confirmed recording, preserving other underscores.
+    const title=artist.toLowerCase()==='loose change' && rawTitle.trim()==='I_m A Little Weird'
+      ? "I'm A Little Weird" : rawTitle.trim();
     check(item.length>0&&item.length<=50*1024*1024&&[0,8].includes(item.method));
     check(!seen.has(name.toLowerCase()));
     seen.add(name.toLowerCase());
-    list.push({...item,artist,title:title.trim(),groupId:artist.toLowerCase().replace(' ','-')});
+    list.push({...item,artist,title,groupId:artist.toLowerCase().replace(' ','-')});
   }
   check(list.length>0);
   return list;

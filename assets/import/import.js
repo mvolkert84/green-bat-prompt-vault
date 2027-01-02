@@ -1,4 +1,4 @@
-import {inspect,extract} from './zip.js';
+import {inspect,extract} from './zip.js?v=2';
 const cloud=window.GreenBatCloudClient.create();
 const byId=id=>document.getElementById(id);
 const status=message=>byId('summary').textContent=message;
