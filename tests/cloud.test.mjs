@@ -114,3 +114,25 @@ test('public catalog, private write, stream range and synchronized edits', async
   response = await call('/audio/' + id, env);
   assert.equal(response.status, 404);
 });
+
+import {retired} from '../worker/src/retired.js';
+test('withdrawn masters stay backed up and cannot be played, replacements stay visible', async () => {
+  const bucket = fakeR2();
+  const env = {MUSIC_BUCKET:bucket, ADMIN_TOKEN:token};
+  assert.equal(retired.size, 9);
+  const old = [...retired].map(id => ({id,groupId:'state-of-tension',title:'Gravity Addict'}));
+  const live = [{...old[0],id:'new-version'},{id:'another',groupId:'vertigo'}];
+  const catalog = {tracks:[...old,...live], albums:[], updatedAt:'original'};
+  await bucket.put('library.json',JSON.stringify(catalog));
+  for (const track of catalog.tracks) await bucket.put('audio/'+track.id,'test audio');
+  const result = await (await call('/library',env)).json();
+  assert.deepEqual(result.tracks,live);
+  assert.notEqual(result.updatedAt,catalog.updatedAt);
+  for (const {id} of old) {
+    assert.equal((await call('/audio/'+id,env)).status,404);
+    assert.equal((await call('/audio/'+id,env,'GET',undefined,{Range:'bytes=0-2'})).status,404);
+    assert.ok(bucket.files.has('audio/'+id));
+  }
+  assert.equal((await call('/audio/new-version',env)).status,200);
+  assert.deepEqual(await (await bucket.get('library.json')).json(),catalog);
+});

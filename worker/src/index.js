@@ -1,3 +1,4 @@
+import {retired, published} from './retired.js';
 // Three-way merge of owner-only writing drafts. Never use the listening catalog.
 const DRAFT_SYNC_STATE = 'greenbat-private-draft-sync-v1';
 const MAX_DRAFT_SYNC_BYTES = 1_200_000;
@@ -138,6 +139,7 @@ function trackData(form, id) {
 }
 async function stream(request, env, id) {
   if (!validId(id)) return fail('Invalid track ID', 404);
+  if (retired.has(id)) return fail('Track not found', 404);
   const range = request.headers.get('Range');
   const obj = await env.MUSIC_BUCKET.get(AUDIO_PREFIX + id, range ? {range: request.headers} : {});
   if (!obj) return fail('Track not found', 404);
@@ -236,7 +238,7 @@ async function handler(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (path === '/health' && request.method === 'GET') return json({ok:true});
-  if (path === '/library' && request.method === 'GET') return json(await catalog(env));
+  if (path === '/library' && request.method === 'GET') return json(published(await catalog(env)));
   if (path.startsWith('/audio/') && request.method === 'GET') {
     return stream(request, env, decodeURIComponent(path.slice(7)));
   }
