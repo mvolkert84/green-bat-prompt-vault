@@ -24,6 +24,7 @@ async function duration(file) {
 }
 let zip,list;
 input.onchange=async()=>{
+  publish.textContent='Publish and verify MP3s';
   publish.disabled=true;
   if(!input.files.length)return;
   input.disabled=true;zip=input.files[0];byId('records').replaceChildren();
@@ -41,6 +42,7 @@ input.onchange=async()=>{
       const file=await extract(zip,item);
       const seconds=await duration(file);
       if(!(seconds>0&&Number.isFinite(seconds)))throw Error('Invalid MP3 duration for '+item.name);
+      item.seconds=seconds;
       item.row=document.createElement('li');
       item.row.textContent=(item.current?'Match':'New')+' · '+item.name;
       item.row.textContent+=' · '+Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
@@ -53,30 +55,63 @@ input.onchange=async()=>{
     if (!cloud.admin) byId('notice').textContent='Preview only. Sign in to the Vault in this tab to publish.';
   } catch(e){status(e.message)} finally {input.disabled=false}
 };
+async function publishOne(item,file,seconds,index) {
+  const {groupId,artist,title}=item;
+  const label=(index+1)+' of '+list.length+' · '+item.name;
+  let phase='';
+  for(let attempt=0;attempt<4;attempt++){
+    try {
+      if(attempt){
+        status('Retrying '+label+' after '+phase);
+        await new Promise(resolve=>setTimeout(resolve,1200*2**attempt));
+        await cloud.sync();if(cloud.error)throw Error(cloud.error);
+      }
+      const matches=cloud.library.tracks.filter(t=>t.groupId===groupId&&canonical(t.title)===canonical(title));
+      if(matches.length>1 || (item.current && item.current.id!==matches[0]?.id))
+        throw Error('Match changed. Please review the ZIP again');
+      let id=matches[0]?.id;
+      phase='Comparing existing audio';
+      const same=async()=>verify(file,cloud.url('/audio/'+encodeURIComponent(id)+'?check='+Date.now()));
+      if(id){
+        status(phase+' · '+label);
+        if(await same() && matches[0].title===title)return;
+      }
+      phase='Uploading';
+      status(phase+' · '+label);
+      const response=await cloud.upload(file,{title,groupId,artist,duration:seconds,driveImport:'1',existingId:id||''});
+      id=response.track.id;
+      phase='Verifying stream';
+      status(phase+' · '+label);
+      if(!await same())throw Error('MP3 verification failed');
+      return;
+    }catch(error){
+      if(error.status===401||error.status===403||error.status===409||/Match changed/.test(error.message))throw error;
+      if(attempt===3)throw Error(phase+' · '+error.message);
+    }
+  }
+}
 publish.onclick=async()=>{
   input.disabled=publish.disabled=true;
-  let done=0;meter.value=0;
+  let done=0,failed=0;meter.value=0;
   try {
-    for(const item of list){
-      status('Checking '+(done+1)+' of '+list.length+' · '+item.name);
-      const file=await extract(zip,item);
-      const seconds=await duration(file);
-      if(!(seconds>0&&Number.isFinite(seconds)))throw Error('Invalid audio duration');
-      const {groupId,artist,title,current}=item;
-      const source=cloud.url('/audio/');
-      let id=current?.id;
-      if(!id||!(await verify(file,source+encodeURIComponent(id)+'?check='+Date.now()))||current.title!==title){
-        const metadata={title,groupId,artist,duration:seconds,driveImport:'1',existingId:id||''};
-        const response=await cloud.upload(file,metadata);
-        id=response.track.id;
-        if(!await verify(file,source+encodeURIComponent(id)+'?check='+Date.now()))throw Error('MP3 verification failed');
+    for(const [index,item] of list.entries()){
+      if(item.verified){meter.value=++done;continue}
+      try {
+        const file=await extract(zip,item);
+        await publishOne(item,file,item.seconds,index);
+        item.verified=true;
+        item.row.textContent='Verified · '+item.name;
+        meter.value=++done;
+      } catch(e) {
+        item.row.textContent='Needs review · '+item.name+' · '+e.message;
+        failed++;
+        if(e.status===401||e.status===403||e.status===409||/Match changed/.test(e.message))throw e;
       }
-      item.row.textContent='Verified · '+item.name;
-      meter.value=++done;
     }
     await cloud.sync();if(cloud.error)throw Error(cloud.error);
-    status('Verified '+done+' MP3s. Live catalog totals — '+['vertigo','loose-change'].map(id=>id+' '+cloud.library.tracks.filter(t=>t.groupId===id).length).join(', '));
-  } catch(e){status('Stopped after '+done+' verified · '+list[done]?.name+' · '+e.message+'. Choose the ZIP again to resume.')}
+    status('Verified '+done+' MP3s. '+failed+' need review. Live catalog totals — '+['vertigo','loose-change'].map(id=>id+' '+cloud.library.tracks.filter(t=>t.groupId===id).length).join(', '));
+    if(failed){publish.textContent='Retry unverified songs';publish.disabled=!cloud.admin;}
+  } catch(e){status('Stopped after '+done+' verified · '+e.message+'. Choose the ZIP again to resume.')}
   finally{input.disabled=false;input.value=''}
 };
 await cloud.restore();
