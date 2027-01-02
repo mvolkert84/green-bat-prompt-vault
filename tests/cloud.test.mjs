@@ -12,6 +12,7 @@ function fakeR2() {
       const bytes = typeof source === 'string' ? encoder.encode(source) :
         new Uint8Array(await new Response(source).arrayBuffer());
       files.set(key, {bytes, type:options.httpMetadata?.contentType || 'application/octet-stream'});
+      return {etag:'test-etag'};
     },
     async get(key, options = {}) {
       const entry = files.get(key);
@@ -23,7 +24,7 @@ function fakeR2() {
       const stop = match && match[2] ? Number(match[2]) + 1 : size;
       const bytes = entry.bytes.slice(start, stop);
       return {
-        size, range:match ? {offset:start,length:bytes.length} : undefined,
+        size, etag:'test-etag', range:match ? {offset:start,length:bytes.length} : undefined,
         body:new Blob([bytes]).stream(),
         httpMetadata:{contentType:entry.type},
         httpEtag:'"test-etag"',
@@ -135,4 +136,31 @@ test('withdrawn masters stay backed up and cannot be played, replacements stay v
   }
   assert.equal((await call('/audio/new-version',env)).status,200);
   assert.deepEqual(await (await bucket.get('library.json')).json(),catalog);
+});
+
+test('Drive MP3 refresh retains track identity, original audio backup, cover and lyrics', async () => {
+  const bucket = fakeR2();
+  const env = {MUSIC_BUCKET:bucket, ADMIN_TOKEN:token};
+  const old = {id:'original',groupId:'vertigo',title:'Beach Shack Dream',lyrics:'words',artwork:'cover'};
+  await bucket.put('library.json',JSON.stringify({tracks:[old],albums:[]}));
+  await bucket.put('audio/original','old');
+  const submit=(existingId,headers=auth,groupId='vertigo')=>{
+    const form=new FormData();
+    const values={driveImport:'1',existingId,title:'Beach Shack Dreams',groupId,artist:'Vertigo',duration:'120'};
+    for(const [k,v] of Object.entries(values))form.append(k,v);
+    form.append('file',new File(['new'],'song.mp3',{type:'audio/mpeg'}));
+    return call('/admin/tracks',env,'POST',form,headers);
+  };
+  assert.equal((await submit('original',{})).status,401);
+  assert.equal((await submit('original',auth,'state-of-tension')).status,400);
+  assert.equal((await submit('wrong')).status,409);
+  assert.equal((await submit('')).status,409);
+  assert.equal((await submit('original')).status,200);
+  assert.equal(await (await call('/audio/original',env)).text(),'new');
+  const backup=[...bucket.files.keys()].find(k=>k.startsWith('owner-private/previous-audio/'));
+  assert.equal(decoder.decode(bucket.files.get(backup).bytes),'old');
+  const lib=await (await call('/library',env)).json();
+  assert.deepEqual(lib.tracks,[{...old,title:'Beach Shack Dreams',duration:120,artist:'Vertigo'}]);
+  assert.equal((await submit('',auth,'loose-change')).status,201);
+  assert.equal((await submit('',auth,'loose-change')).status,409);
 });

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP3 import · Green Bat Vault</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#0a0912;color:#fffaf1}
+body{max-width:760px;margin:auto;padding:32px 5vw;background:radial-gradient(ellipse at 10% -20%,#382c4d,transparent 50%)}
+a,strong{color:#beff22}button,input::file-selector-button{background:#c2ff36;color:#111;border:0;padding:13px 18px;border-radius:9px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.43} input{max-width:100%} p{color:#c8c2d3}li{border-bottom:1px solid #ffffff1a;padding:7px}
+progress{width:100%;accent-color:#beff22}h1{line-height:1.15}
+</style>
+<a href="../../">← Green Bat Vault</a>
+<h1>Import Drive recordings</h1>
+<p>Choose a Drive ZIP containing MP3s named “Vertigo - Title.mp3” or “Loose Change - Title.mp3”. Review the matches before publishing. Existing covers, lyrics and playlist links are kept. No other groups are imported.</p>
+<input id="archive" type="file" aria-label="Drive ZIP" disabled>
+<p id="summary" role="status">Checking administrator access…</p>
+<progress id="meter" value="0" max="1"></progress>
+<p>Publishing makes these recordings streamable to everyone with the player link. Matching songs will use the audio from Drive.</p>
+<button id="publish" disabled>Publish and verify MP3s</button>
+<ol id="records"></ol>
+<script src="../../cloud-config.js"></script><script src="../../cloud-client.js"></script>
+<script type="module" src="./import.js"></script>
+</html>

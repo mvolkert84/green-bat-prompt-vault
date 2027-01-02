@@ -264,6 +264,32 @@ async function handler(request, env) {
     if (track.albumId && !library.albums.some(a => a.id === track.albumId && a.groupId === track.groupId)) {
       return fail('Album not found in group');
     }
+    if (form.get('driveImport') === '1') {
+      const requested = safe(form.get('existingId'),100);
+      if (!['vertigo','loose-change'].includes(track.groupId) || type !== 'audio/mpeg')
+        return fail('Expected a Vertigo or Loose Change MP3');
+      const canonical = title => safe(title).toLowerCase().replace(/^beach shack dream$/, 'beach shack dreams');
+      const matches = library.tracks.filter(item => item.groupId === track.groupId &&
+        canonical(item.title) === canonical(track.title) && !retired.has(item.id));
+      if (matches.length !== (requested ? 1 : 0) || (requested && matches[0].id !== requested))
+        return fail('Catalog changed. Review the batch again.',409);
+      if (requested) {
+        const target = matches[0];
+        const key = AUDIO_PREFIX + requested;
+        const old = await env.MUSIC_BUCKET.get(key);
+        if (!old) return fail('Missing original audio',409);
+        // Keep the previous recording recoverable under a private key outside /audio.
+        await env.MUSIC_BUCKET.put('owner-private/previous-audio/' + requested + '/' + crypto.randomUUID(),
+          old.body, {httpMetadata:old.httpMetadata});
+        const saved = await env.MUSIC_BUCKET.put(key, file.stream(), {
+          onlyIf:{etagMatches:old.etag}, httpMetadata:{contentType:'audio/mpeg'}
+        });
+        if (!saved) return fail('Recording changed during import',409);
+        Object.assign(target, {title:track.title, duration:track.duration, artist:track.artist});
+        await save(env, library);
+        return json({track:target});
+      }
+    }
     await env.MUSIC_BUCKET.put(AUDIO_PREFIX + id, file.stream(), {
       httpMetadata:{contentType: type === 'audio/mp3' ? 'audio/mpeg' : type}
     });
