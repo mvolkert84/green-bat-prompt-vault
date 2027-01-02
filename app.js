@@ -656,7 +656,7 @@ function renderFavorites() {
     if (to === 'group') { activeGroup = id; groupSection = section; }
     render();
     window.scrollTo({top:0, behavior:'instant'});
-    main.focus();
+    if (page !== 'search') main.focus({preventScroll:true});
   }
 
   function toast(message) {

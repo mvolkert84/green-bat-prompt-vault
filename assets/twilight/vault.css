@@ -129,7 +129,7 @@ body:not([data-vault-page=home],[data-vault-page=player]) #backdrop{opacity:.37;
 .vault-v3 .group-library-tabs .vault-tab.active{background:var(--green);color:#151515}
 .gb-page input[type=checkbox]{accent-color:var(--green)}
 @media(max-width:375px),(max-height:760px){
-  .vault-head{min-height:47px;padding-block:0}
+  .vault-head{min-height:47px;padding-block:env(safe-area-inset-top) 0}
   .gb-carousel{height:calc(var(--side) + 74px)}
   .gb-scene{width:min(96%,38dvh + 44px)}
   .gb-switch img{width:34px}
@@ -141,7 +141,15 @@ body:not([data-vault-page=home],[data-vault-page=player]) #backdrop{opacity:.37;
   .vault-v3 .vault-head button:first-child{font-size:16px}
   .gb-songs button{flex-basis:28%}
 }
+@media(max-width:779px) and (max-height:710px){
+  .gb-carousel{--side:min(55vw,29dvh);height:calc(var(--side) + 49px)}
+  .gb-heading{padding-top:4px}
+  .gb-actions{margin:12px auto}
+  .gb-home .gb-sub{padding-top:0}
+  .gb-rail button{flex-basis:min(19.5%,10dvh)}
+}
 @media(min-width:780px){
+  [data-vault-page=player] #backdrop:after{background:linear-gradient(90deg,transparent 33%,rgba(5,5,14,.68) 62%),linear-gradient(#070813ed,rgba(6,6,12,.32) 33%,#04030914 53%,#09091188 75%,var(--bg))}
   .gb-home{max-width:860px}
   .gb-carousel{--side:min(39dvh,340px);height:calc(var(--side) + 75px)}
   .gb-rail button{flex-basis:105px}

@@ -29,7 +29,7 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
   }
   let page, selected = prefs.group, browsing, panel, list, version = 0;
   let catalog = {tracks:[],albums:[],loading:true};
-  let shown, lyrics, activeLine = -1, lastId;
+  let shown, lyrics, activeLine = -1, lastId, cuePending = false;
   const songs = id => catalog.tracks.filter(track => track.groupId === id);
   const song = id => catalog.tracks.find(track => track.id === id);
   const album = track => catalog.albums.find(a => a.id === track?.albumId);
@@ -198,7 +198,11 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
     if (same) $('.gb-scene').append(oldStage);
     const scene=$('.gb-stage');
     scene.dataset.track=shown?.id||'';
-    if (load && current) {
+    if (!same) scene.addEventListener('animationend',e=>{
+      if (e.animationName==='cue' || (e.animationName==='land' && !scene.classList.contains('running')))
+        scene.classList.remove('loading');
+    });
+    if (load && current && !prefs.still && motion() === 'smooth') {
       scene.classList.remove('loading');
       void scene.offsetWidth;
       scene.classList.add('loading');
@@ -416,6 +420,7 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
     const current=music.state().current;
     const changed=lastId!==current?.id;
     lastId=current?.id;
+    if (page==='group' && changed && current) cuePending=true;
     if (page==='player'&&groups().length) {
       if (changed&&current) browsing=current.groupId;
       player(changed);
@@ -445,7 +450,8 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
     if(page==='settings')settings();
     if(page==='search')search();
     if(page==='playlists'){list=null;playlists();}
-    if(page==='player')player();
+    if(page==='player')player(cuePending);
+    cuePending=false;
     if(['player','search','playlists'].includes(page))refresh();
   }
   return {render,openPlayer,groupHeader};
