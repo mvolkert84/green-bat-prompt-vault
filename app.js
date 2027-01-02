@@ -1,3 +1,4 @@
+import {createVault} from './assets/twilight/vault.js?v=1';
 import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
 
 (() => {
@@ -34,7 +35,6 @@ import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
   let query = '';
   let category = 'All';
   let groupSearchOpen = false;
-  let homeSearchOpen = false;
   let groupSection = 'music';
   const expanded = new Set();
 
@@ -522,12 +522,6 @@ import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
     ['oblivion', 'Oblivion'], ['alan-walker-band', 'Alan Walker Band']
   ]);
 
-  const featuredSleeves = ['vertigo', 'enter-the-end', 'loose-change', 'after-dark', 'ever-after', 'pillars'];
-  function sleeveRank(id) {
-    const index = featuredSleeves.indexOf(id);
-    return index === -1 ? featuredSleeves.length : index;
-  }
-
   function groupSleeve(g) {
     if (printedSleeves.has(g.id)) return g.id;
     const name = g.name.trim().toLowerCase();
@@ -542,33 +536,6 @@ import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
       large && sleeve === 'vertigo' ? 'vertigo-crate' : sleeve;
     return g.artwork || './assets/vault/' + image + '.webp';
   }
-
-  function groupThumbMarkup(g, large = false) {
-    const custom = Boolean(g.artwork);
-    const sleeve = groupSleeve(g);
-    const printed = sleeve !== 'blank-sleeve' && !custom;
-    const artwork = groupCover(g, large);
-    const showTitle = !printed || g.name.toLowerCase() !== printedSleeves.get(sleeve).toLowerCase();
-    return `<div class="sleeve-art mockup-sleeve ${custom ? 'custom-cover' : ''} ${large && sleeve === 'vertigo' && !custom ? 'vertigo-crate-art' : ''}" style="--accent:${color(g.color)}">
-      <img src="${escapeHTML(artwork)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async">
-      ${showTitle ? `<span class="${custom || printed ? 'custom-sleeve-caption' : 'sleeve-art-title'}">${escapeHTML(g.name)}</span>` : ''}
-    </div>`;
-  }
-
-  function groupCard(g) {
-    const favs = g.prompts.filter(p => p.favorite).length;
-    const name = escapeHTML(g.name);
-    return `<button class="group-card record-sleeve mockup-group-card" type="button" data-group="${escapeHTML(g.id)}" aria-label="Open ${name}">
-      <img class="group-card-art" src="${escapeHTML(groupCover(g))}" alt="" loading="lazy" decoding="async">
-      <span class="group-card-name">${name}</span>
-      ${favs ? '<span class="sleeve-favorite-indicator" title="' + favs + ' favorite prompts" aria-hidden="true">★</span>' : ''}
-    </button>`;
-  }
-
-  function featuredCard(p) {
-    return `<div class="featured-card"><span class="mini">${escapeHTML(p.groupName)}</span><h3>${escapeHTML(p.title)}</h3><div class="minor">${escapeHTML(p.category)} · ${p.text.length} characters</div><button class="btn primary sm" type="button" data-copy="${escapeHTML(p.id)}">Copy prompt</button></div>`;
-  }
-
 
   function promptCard(p, showGroup = false) {
     const open = expanded.has(p.id);
@@ -609,38 +576,13 @@ import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
   }
 
 
-function renderHome() {
-    const q = query.toLowerCase().trim();
-    const matched = data.groups.filter(g => [g.name,g.genre,g.description,...g.prompts.map(p=>p.title+' '+p.text)]
-      .join(' ').toLowerCase().includes(q))
-      .sort((a, b) => sleeveRank(a.id) - sleeveRank(b.id));
-    const favs = allPrompts().filter(p=>p.favorite).slice(0,6);
-    main.innerHTML =
-      '<section class="store-hero" aria-labelledby="vaultHomeTitle"><div>' +
-      '<p class="vault-kicker">Green Bat Music</p><h1 id="vaultHomeTitle">Record Vault</h1></div></section>' +
-      (homeSearchOpen ? '<div class="vault-compact-toolbar">' + searchMarkup('Search groups or style prompts…') +
-        '<button type="button" class="vault-small-add" data-action="add-group" title="Add group" aria-label="Add music group">+</button></div>' : '') +
-      '<div class="vault-shelf-head"><h2>Browse the crates</h2><span>' + matched.length +
-        (matched.length === 1 ? ' group' : ' groups') + '</span></div>' +
-      '<section class="group-grid mockup-sleeve-grid" id="musicGroupsHeading" aria-label="Music group sleeves">' +
-        matched.map(groupCard).join('') + '</section>' +
-      (matched.length ? '' : '<div class="empty-state"><h3>No matching records</h3><p>Try a different search.</p></div>') +
-      (q ? '' : '<section class="featured-section"><div class="section-bar"><h2>Favorite Presets</h2>' +
-          '<button type="button" class="btn ghost sm" data-go="favorites">See all</button></div>' +
-          (favs.length ? '<div class="featured-row">' + favs.map(featuredCard).join('') + '</div>' :
-            '<div class="section-note">Tap a star on a style prompt to save it here.</div>') +
-          '</section>') +
-      '<p class="footer-note">GREEN BAT MUSIC · PERSONAL RECORD ARCHIVE</p>';
-  }
-
   function renderGroup() {
     const g = findGroup(activeGroup);
-    if (!g) {page='home';renderHome();return;}
+    if (!g) {navigate('home');return;}
     const q = query.toLowerCase().trim();
     const categories = ['All',...new Set(g.prompts.map(p=>p.category))];
     if(!categories.includes(category)) category='All';
     const matched = g.prompts.filter(p=>(category==='All'||p.category===category)&&matchesPrompt({...p,groupName:g.name},q));
-    const tags = [...new Set(g.prompts.map(p=>p.category))].slice(0,3);
     const missingRelease = g.id === 'loose-change' && groupSection === 'prompts'
       ? window.GreenBatPromptSync?.missingLooseChangePresets(data, seed)?.length || 0 : 0;
     const recovery = missingRelease
@@ -648,19 +590,7 @@ function renderHome() {
       : '';
     main.innerHTML =
       '<div class="group-layout">' +
-      '<section class="mockup-crate-shell" style="--accent:' + color(g.color) + '">' +
-        '<div class="crate-stage" role="img" aria-label="Record sleeve in a vintage crate with a Green Bat Music nameplate">' +
-          '<div class="crate-main-cover">' + groupThumbMarkup(g,true) + '</div>' +
-          '<div class="crate-front-wood" aria-hidden="true"></div>' +
-        '</div>' +
-        '<div class="crate-details">' +
-          '<h1>' + escapeHTML(g.name) + '</h1>' +
-          '<div class="crate-tags">' + tags.map(t=>'<span class="crate-tag">'+escapeHTML(t)+'</span>').join('') + '</div>' +
-          '<p>' + escapeHTML(g.description || g.genre) + '</p>' +
-          '<div class="crate-meta-bar"><span>' + escapeHTML(g.description ? g.genre : '') + '</span>' +
-            '<button type="button" class="crate-edit-button" data-edit-group="' + escapeHTML(g.id) + '" aria-label="Edit ' + escapeHTML(g.name) + ' artwork and details">Edit sleeve</button></div>' +
-        '</div>' +
-      '</section>' +
+      view.groupHeader(g) +
       '<section class="group-soundboard" aria-label="Group library">' +
       '<nav class="group-library-tabs" aria-label="Group sections">' +
         '<button type="button" class="vault-tab ' + (groupSection === 'music' ? 'active' : '') +
@@ -696,7 +626,7 @@ function renderFavorites() {
     main.innerHTML='<section class="hero vault-masthead mockup-masthead">' +
       '<span class="vault-eyebrow">YOUR MOST-PLAYED IDEAS</span>' +
       '<h1 class="vault-title">Favorite<br>Presets</h1>' +
-      '<p class="vault-tagline">Your personal crate of go-to sounds.</p>' +
+      '<p class="vault-tagline">Your saved style prompts.</p>' +
       '<nav class="vault-tabs"><button type="button" class="vault-tab" data-go="home">◉ Music Groups</button>' +
       '<button type="button" class="vault-tab active" data-go="favorites">★ Favorites</button></nav></section>' +
       '<div class="vault-compact-toolbar">'+searchMarkup('Find a favorite preset...')+'</div>' +
@@ -705,32 +635,28 @@ function renderFavorites() {
       (favs.length?'':'<div class="empty-state"><h3>No favorite presets yet</h3><p>Star a prompt to keep it here.</p></div>');
   }
 
-  function setActiveNav() {
-    const home = document.getElementById('nav-home');
-    home?.classList.toggle('active', page === 'home');
-    if (page === 'home') home?.setAttribute('aria-current', 'page');
-    else home?.removeAttribute('aria-current');
-  }
-
   function render() {
-    if (document.body) document.body.dataset.vaultPage = page;
+    document.body.dataset.vaultPage = page;
+    view.render(page, activeGroup);
     if (page === 'group') renderGroup();
-    else if (page === 'favorites') renderFavorites();
-    else renderHome();
-    setActiveNav();
+    if (page === 'favorites') renderFavorites();
+    for (const item of document.querySelectorAll('.vault-nav button')) {
+      if (item.dataset.go === page) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
   }
 
   function navigate(to, id = null, section = 'music') {
     page = to;
     groupSearchOpen = false;
-    homeSearchOpen = false;
     query = '';
     category = 'All';
     expanded.clear();
+    if (to === 'player') view.openPlayer(id);
     if (to === 'group') { activeGroup = id; groupSection = section; }
     render();
     window.scrollTo({top:0, behavior:'instant'});
-    main.focus();
+    if (page !== 'search') main.focus({preventScroll:true});
   }
 
   function toast(message) {
@@ -782,7 +708,7 @@ function renderFavorites() {
   }
 
   function settings() {
-    modalFrame('Library & backups', `<div class="setting-card"><h3>Your data stays on your device</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Audio uploads and album collections are stored separately on this device. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Published style prompts</h3><p>Approved prompt changes automatically refresh from the Green Bat GitHub catalog on startup, when the app resumes, and every 90 seconds while open. Your personal edits, favorites, and device artwork remain local and are not uploaded.</p><button type="button" class="btn" data-action="refresh-prompts">Check for prompt updates</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
+    modalFrame('Library & backups', `<div class="setting-card"><h3>Prompt and artwork backup</h3><p>Changes are stored in this browser. They do not automatically sync between devices, and clearing browser data can erase them. Export a backup regularly. JSON backups include prompts and group artwork. Cloud music and device-only songs, playlists and song links are separate from this backup. Keep the original audio files.</p><button type="button" class="btn primary" data-action="export">↓ Export JSON backup</button><button type="button" class="btn" data-action="import">↑ Import backup</button></div><div class="setting-card"><h3>Phone, desktop, and Chromebook</h3><p>This layout is designed to work across mobile and larger screens. On Android Chrome, use <strong>Add to Home screen</strong> or <strong>Install app</strong> after hosting.</p><button type="button" class="btn" data-action="install-help">Installation tips</button></div><div class="setting-card"><h3>Published style prompts</h3><p>Approved prompt changes automatically refresh from the Green Bat GitHub catalog on startup, when the app resumes, and every 90 seconds while open. Your personal edits, favorites, and device artwork remain local and are not uploaded.</p><button type="button" class="btn" data-action="refresh-prompts">Check for prompt updates</button></div><div class="setting-card"><h3>Starting library</h3><p>Built-in prompts are editable starter presets based on your established group sound directions. They are not guaranteed to reproduce earlier chat prompts word-for-word.</p><button type="button" class="btn danger" data-action="restore-starter">Restore starter library</button></div>`);
   }
 
   function exportBackup() {
@@ -844,6 +770,8 @@ function renderFavorites() {
     showModal: modalFrame, closeModal, toast, processArtwork: processArtworkFile
   });
 
+  const view = createVault({main, music, groups: () => data.groups, cover: groupCover,
+    navigate, esc: escapeHTML, toast, modalFrame, closeModal, uid});
   document.addEventListener('click', async e => {
     const t = e.target.closest('[data-action],[data-go],[data-group],[data-copy],[data-favorite],[data-expand],[data-edit-prompt],[data-edit-group],[data-delete-prompt],[data-delete-group],[data-category]');
     if (!t) return;
@@ -881,19 +809,6 @@ function renderFavorites() {
       return;
     }
     switch (t.dataset.action) {
-      case 'open-vault-menu':
-        modalFrame('Underground Record Vault', '<div class="vault-menu-options"><button type="button" class="btn" data-go="home">⌂ &nbsp; Home / Records</button><button type="button" class="btn" data-action="show-groups">▦ &nbsp; Music Groups</button><button type="button" class="btn" data-go="favorites">☆ &nbsp; Favorites</button><button type="button" class="btn" data-action="add-prompt">＋ &nbsp; Add Prompt</button><button type="button" class="btn" data-action="add-group">▣ &nbsp; Add Music Group</button><button type="button" class="btn" data-action="open-settings">⚙ &nbsp; Library & Backups</button></div>');
-        break;
-      case 'focus-vault-search':
-        if(page==='group'&&!groupSearchOpen){groupSearchOpen=true;render();}
-        if(page==='home'&&!homeSearchOpen){homeSearchOpen=true;render();}
-        document.getElementById('searchInput')?.focus();
-        break;
-      case 'show-groups':
-        if(!modal.hidden)closeModal();
-        if(page!=='home')navigate('home');
-        document.getElementById('musicGroupsHeading')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
-        break;
       case 'group-music':
       case 'group-prompts':
         groupSection = t.dataset.action === 'group-music' ? 'music' : 'prompts';

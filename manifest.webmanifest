@@ -1,14 +1,14 @@
 {
-  "name": "Green Bat Music",
-  "short_name": "Green Bat",
+  "name": "Green Bat Vault",
+  "short_name": "GB Vault",
   "description": "Green Bat Music streaming player with albums, playlists and the Underground Record Vault",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#111312",
-  "theme_color": "#111312",
+  "background_color": "#090910",
+  "theme_color": "#090910",
   "icons": [
     {
       "src": "./icons/vault-vinyl-192.png",
