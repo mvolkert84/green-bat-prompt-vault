@@ -1,4 +1,4 @@
-import {createVault} from './assets/twilight/vault.js?v=1';
+import {createVault} from './assets/twilight/vault.js?v=2';
 import {describePrompt} from './prompt-vibe.js?v=vertigo-upbeat-2026-12';
 
 (() => {

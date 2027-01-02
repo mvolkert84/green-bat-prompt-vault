@@ -1,7 +1,7 @@
-const CACHE = 'green-bat-prompt-vault-twilight-v1';
+const CACHE = 'green-bat-prompt-vault-twilight-v2';
 const ASSETS = [
-  './assets/twilight/vault.js?v=1',
-  './assets/twilight/vault.css?v=1',
+  './assets/twilight/vault.js?v=2',
+  './assets/twilight/vault.css?v=2',
   './assets/twilight/stage.js?v=1',
   './assets/twilight/4th-movement.webp',
   './assets/twilight/after-dark.webp',
@@ -31,7 +31,7 @@ const ASSETS = [
   './lyrics-workspace.js?v=draft-sync-1',
   './draft-cloud.js?v=1',
   './prompt-vibe.js?v=vertigo-upbeat-2026-12',
-  './app.js?v=twilight1',
+  './app.js?v=twilight2',
   './starter-data.js?v=vertigo-upbeat-2026-12',
   './prompt-sync.js?v=loose-change-recovery-1',
   './manifest.webmanifest',
