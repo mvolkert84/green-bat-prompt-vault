@@ -220,29 +220,42 @@
 .turntable-head .deck-button { position: absolute; right: 6px; top: 7px; }
 .turntable-brand { width: min(50%, 212px); height: auto; }
 .turntable-stage {
+  isolation: isolate;
+  background: #100b07;
+}
+.turntable-stage::before {
+  content: '';
+  display: block;
+  aspect-ratio: 100 / 10;
+  background: radial-gradient(ellipse at bottom, #20150d, #100b07 76%);
+}
+.turntable-scene {
   position: relative;
   aspect-ratio: 1.13;
-  isolation: isolate;
-  overflow: hidden;
-  background: #18120a url('./assets/vault/turntable.webp') center / 100% 100% no-repeat;
+  background: linear-gradient(180deg, #1c130c, transparent 11%),
+    #18120a url('./assets/vault/turntable.webp') center / 100% 100% no-repeat;
   box-shadow: inset 0 -1px 5px #000c;
 }
-/* Sit the whole jacket on the photographed stand, just above the platter. */
+/* The jacket leans back behind the platter, like a sleeve on a rear stand.
+   Keep the complete square artwork: 50% scene width is 56.5% scene height. */
 .turntable-sleeve {
   position: absolute;
-  bottom: 54%;
-  left: 47.4%;
-  width: 39.5%;
-  aspect-ratio: 1;
-  translate: -50% 0;
+  z-index: 0;
+  inset: 1.8% auto auto 22.3%;
+  width: 50%;
+  height: 56.5%;
   object-fit: contain;
-  border: 1px solid #856846;
-  border-radius: 2px;
+  object-position: center top;
+  transform-origin: center bottom;
+  transform: perspective(700px) rotateX(8deg);
+  backface-visibility: hidden;
+  border-radius: 2px 2px 0 0;
   background: #130e09;
-  box-shadow: 0 3px 5px #000b;
+  box-shadow: inset 0 0 4px #0009, 1px 2px 4px #000b;
 }
 .turntable-record {
   position: absolute;
+  z-index: 2;
   top: 46.8%;
   left: 7.5%;
   width: 79%;
@@ -250,26 +263,49 @@
   border-radius: 50%;
   overflow: hidden;
 }
-.turntable-record::before {
+/* The photographed disc is the opaque foreground underneath the animated grooves.
+   Re-using the same scene photograph within the disc footprint prevents the
+   rear sleeve showing through the rotor's intentionally translucent light mask. */
+.turntable-platter-edge {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: inherit;
+  clip-path: ellipse(39.5% 20.5% at 47% 67.3%);
+  pointer-events: none;
+}
+.turntable-record {
+  overflow: hidden;
+  /* This mask stays fixed with the photo's warm lamps and reflected highlights. */
+  mask-image: radial-gradient(ellipse at 26% 39%, #000 5%, #0009 42%, transparent 78%);
+}
+.turntable-rotor {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  transform: scaleY(.49);
+}
+.turntable-rotor::before {
   content: '';
   position: absolute;
-  inset: -16% 6% -16% -16%;
-  border-radius: 50%;
-  background: conic-gradient(from 253deg, transparent 0deg, #e1a36012 23deg, transparent 48deg 360deg);
-  mask-image: radial-gradient(ellipse at 53% 52%, transparent 20%, #000 45%, transparent 65%);
-  animation: spin-record 4s linear infinite paused;
-  mix-blend-mode: screen;
+  inset: 0;
+  background: url('./assets/vault/groove-surface.webp') center / contain no-repeat;
+  opacity: .82;
+  animation: spin-record 1.8s linear infinite paused;
 }
 /* Flatten the rotating print to the angle of the photographed record. */
 .turntable-label {
   position: absolute;
-  top: 62.2%;
+  z-index: 3;
+  top: 62.5%;
   left: 48.1%;
-  width: 13%;
+  width: 23%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  transform: translate(-50%, -50%) scaleY(.58);
+  transform: translate(-50%, -50%) scaleY(.49);
 }
 .turntable-label::before {
   content: '';
@@ -278,18 +314,32 @@
   background: url('./assets/vault/brand-lockup.webp') left center / 283.33% auto no-repeat;
   filter: sepia(.42) saturate(.79) brightness(.97);
   opacity: .88;
-  animation: spin-record 4s linear infinite paused;
+  animation: spin-record 1.8s linear infinite paused;
+}
+/* Return the photographed cartridge and arm in front of the moving grooves. */
+.turntable-scene::before {
+  content: '';
+  z-index: 4;
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  clip-path: polygon(83% 39%, 89% 42%, 88% 47%, 85% 49%, 86% 57%, 84% 60%,
+    79% 64.8%, 77.5% 68.4%, 75% 70.7%, 73.7% 74.5%, 70.7% 76.2%, 65% 73%,
+    64.7% 70%, 68% 67%, 72% 64.4%, 76.6% 63.4%, 80.7% 59.7%, 82% 57%,
+    81.8% 48%, 79% 46%, 79.9% 42%);
+  pointer-events: none;
 }
 /* Preserve the photographed spindle above the moving label. */
-.turntable-stage::after {
+.turntable-scene::after {
   content: '';
+  z-index: 5;
   position: absolute;
   inset: 0;
   background: inherit;
   clip-path: polygon(46.9% 61.5%, 46.9% 59.1%, 47.4% 58.3%, 48.1% 58%, 48.9% 58.3%, 49.3% 59.1%, 49.3% 61.5%, 48.7% 62.2%, 47.5% 62.2%);
   pointer-events: none;
 }
-.is-playing .turntable-record::before, .is-playing .turntable-label::before { animation-play-state: running; }
+.is-playing .turntable-rotor::before, .is-playing .turntable-label::before { animation-play-state: running; }
 @keyframes spin-record { to { transform: rotate(1turn); } }
 .turntable-title, .turntable .deck-timeline, .turntable .deck-controls, .turntable-lyrics {
   margin-inline: clamp(13px, 4vw, 23px);
@@ -297,13 +347,75 @@
 .turntable-title { margin-block: 10px 5px; overflow-wrap: anywhere; }
 .turntable-title strong { font: 700 clamp(20px, 5.6vw, 28px)/1.15 var(--serif); }
 .turntable-title small { font: italic 15px/1.25 var(--serif); }
-.turntable .deck-timeline { margin-bottom: 3px; }
-.turntable .deck-controls { gap: clamp(15px, 7vw, 35px); }
+.turntable .deck-timeline {
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-block: 6px 10px;
+  color: #d1c3a5;
+  font: 500 12px/1.15 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.turntable .deck-timeline input {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  height: 30px;
+  border-radius: 12px;
+}
+.turntable .deck-timeline input::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--green) var(--progress, 0%), #6b5d46 var(--progress, 0%));
+}
+.turntable .deck-timeline input::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+}
+.turntable .deck-timeline input::-moz-range-track { height: 5px; background: #6b5d46; }
+.turntable .deck-timeline input::-moz-range-progress { height: 5px; }
+.turntable .deck-timeline input::-moz-range-thumb { width: 15px; height: 15px; }
+.turntable .deck-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 0;
+}
+.turntable .deck-controls .deck-button:not(:disabled) { cursor: pointer; }
+.turntable .deck-controls .deck-button:disabled { opacity: .38; }
+.turntable .deck-controls .deck-button svg { width: 22px; height: 22px; }
+.turntable .playback-mode {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  padding-bottom: 8px;
+}
+.turntable .playback-mode span {
+  position: absolute;
+  bottom: 2px;
+  pointer-events: none;
+  white-space: nowrap;
+  color: #c5b89b;
+  font: 500 10px/1.1 system-ui, sans-serif;
+}
+.turntable .playback-mode[aria-pressed="true"],
+.turntable .playback-mode[aria-pressed="true"] span {
+  color: var(--green);
+}
+.turntable .playback-mode[aria-pressed="true"] span { font-weight: 700; }
 .turntable .deck-button[data-music="toggle"] {
-  border: 1px solid #9da75b;
-  color: var(--text);
-  background: radial-gradient(ellipse, #2d2c17, #100e09);
-  box-shadow: 0 0 14px #92a33a4b, inset 0 0 6px #929e405a;
+  width: 54px;
+  height: 54px;
+  border: 1px solid #c0ce76;
+  color: #191b0e;
+  background: var(--green);
+}
+.turntable .deck-button[data-music="toggle"] svg { width: 26px; height: 26px; }
+.turntable .deck-button[data-music="toggle"]:hover { background: #cedc94; }
+.turntable .deck-controls .deck-button:focus-visible,
+.turntable .deck-timeline input:focus-visible {
+  outline: 2px solid #d8e6a0;
+  outline-offset: 2px;
 }
 .turntable-lyrics, .song-cover-editor, .song-lyrics-field textarea {
   border: 1px solid #756c42;
@@ -422,7 +534,7 @@
   .song-cover-editor { gap: 9px; }
 }
 @media (min-width: 900px) {
-  .turntable-stage { width: min(100%, 430px); margin-inline: auto; }
+  .turntable-stage { width: min(100%, 430px, 54dvh); margin-inline: auto; }
   .vault-v3 .modal:has(#musicTrackForm) { max-height: calc(100dvh - 28px); }
   .song-cover-editor { grid-template-columns: 156px minmax(0, 1fr); }
   .vault-v3 { --music-nav-offset: calc(80px + env(safe-area-inset-bottom)); }
@@ -430,8 +542,118 @@
   .music-dock { border-radius: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .turntable-record::before, .turntable-label::before { animation: none; }
+  .turntable-rotor::before, .turntable-label::before { animation: none; }
 }
 
 /* Lightweight cloud sync status; retains the underground record-store styling. */
 .music-cloud-status { margin: 0 0 12px; font-size: .78rem; line-height: 1.4; opacity: .72; letter-spacing: .02em; }
+
+
+.has-timed-lyrics { white-space: normal; }
+.has-timed-lyrics p {
+  margin: 0;
+  padding: .23rem .4rem .23rem .7rem;
+  border-inline-start: 2px solid transparent;
+  color: #b1a88e;
+  white-space: pre-wrap;
+}
+.has-timed-lyrics p[aria-current="true"] {
+  border-color: #aab656;
+  background: #9aab4522;
+  color: #e0ec8a;
+  text-shadow: 0 0 10px #abbc5240;
+}
+.has-timed-lyrics p.lyric-instrumental-gap {
+  block-size: .6rem;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.lyric-edit-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.lyric-edit-status { color: var(--muted, #c0b28f); font-size: .75rem; }
+
+/* Lyrics Studio is a private writing desk; the album player stays unchanged. */
+.record-library-tools .lyrics-studio-entry {
+  color: #e6eabf;
+  border-color: #73804c;
+  background: linear-gradient(108deg, #303620, #1d2315);
+}
+.lyrics-studio-entry svg { width: 19px; height: 19px; flex: none; color: var(--green); }
+.lyrics-studio {
+  --writing-paper: #211b13;
+  --writing-line: #514632;
+  --studio-top: max(12px, env(safe-area-inset-top, 0px));
+  --studio-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: var(--studio-top) 0 var(--studio-bottom);
+  margin: auto;
+  width: min(calc(100% - 24px), 620px);
+  max-height: min(830px, calc(100dvh - var(--studio-top) - var(--studio-bottom)));
+  padding: clamp(17px, 4.5vw, 28px);
+  color: #f6e8cd;
+  border: 1px solid #7c6a48;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #31261a 0, #1c1810 45%, #15130d);
+  box-shadow: 0 20px 75px #000a, inset 0 1px #f1d39b1a;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.lyrics-studio::backdrop { background: #090705bf; }
+.lyrics-studio-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lyrics-studio-label {
+  margin: 0 0 4px;
+  color: #cfdfa3;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  overflow-wrap: anywhere;
+}
+.lyrics-studio-head h2 { margin: 0; font: 700 clamp(26px, 7vw, 35px)/1.15 var(--serif); }
+.lyrics-studio-head .close-btn { flex: 0 0 44px; height: 44px; background: #201910; }
+.lyrics-studio-note { color: #ccbfa1; font-size: 13px; line-height: 1.5; margin: 10px 0 15px; }
+.lyrics-studio-pick {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 14px 0;
+}
+.lyrics-studio-pick .field { flex: 1 1 135px; min-width: 0; overflow: hidden; margin: 0; }
+.lyrics-studio-pick .field > select { min-width: 0; text-overflow: ellipsis; }
+.lyrics-studio :is(input, select, textarea) {
+  min-height: 44px; background: #1a150f; border: 1px solid var(--writing-line); border-radius: 6px;
+  color: #f6e8cd; font-size: 16px;
+}
+.lyrics-studio .field > span { color: #dfd0b1; }
+.lyrics-studio .btn { min-height: 44px; }
+.lyrics-studio-empty { margin: 0; flex: 1 1 160px; align-self: center; color: #c0b196; font-size: 13px; }
+.lyrics-studio-editor, .lyrics-studio-create {
+  border: 1px solid var(--writing-line); border-radius: 8px; background: var(--writing-paper);
+  padding: 13px;
+}
+.lyrics-studio .lyrics-studio-sheet { margin-bottom: 9px; }
+.lyrics-studio textarea {
+  display: block;
+  resize: vertical;
+  min-height: clamp(145px, 31dvh, 270px);
+  max-height: 65dvh;
+  line-height: 1.6;
+  background: #19150e;
+}
+.lyrics-studio-controls { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.lyrics-studio-controls .lyrics-studio-remove { color: #ead1b3; }
+.lyrics-writing-status { min-height: 17px; margin: 8px 0 0; color: #d1e3a5; font-size: 12px; line-height: 1.45; }
+.lyrics-writing-status.is-error { color: #ffbea7; }
+
+.lyrics-ideas { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--writing-line); }
+.lyrics-ideas-head { display: flex; gap: 8px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.lyrics-ideas-head h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+.lyrics-ideas-head p { margin: 3px 0 0; color: var(--muted, #ccbfa1); font-size: .8125rem; }
+.lyrics-idea-row { margin-top: 12px; }
+.lyrics-studio .lyrics-idea-row .field { margin: 0 0 4px; }
+.lyrics-studio .lyrics-idea-row textarea { min-height: 86px; }
+.lyrics-idea-actions { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.lyrics-idea-actions .btn { font-size: .875rem; }

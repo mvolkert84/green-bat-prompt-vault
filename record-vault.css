@@ -211,49 +211,106 @@ body.vault-v3 {
   text-underline-offset: 3px;
 }
 .group-soundboard { min-width: 0; }
-.mockup-prompts-heading { padding-inline: 3px; }
-.mockup-prompts-heading h2 { margin: 0; font: 700 21px/1.15 var(--serif); }
+.mockup-prompts-heading { padding: 3px 3px 8px; }
+.mockup-prompts-heading h2 {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0; font: 700 22px/1.08 var(--serif);
+}
+.preset-count {
+  padding: 4px 7px; border: 1px solid #574634; border-radius: 12px;
+  color: #d1c2a8; font: 700 11px/1 system-ui; white-space: nowrap;
+}
+.preset-search-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding-inline: 7px; color: #d9c6a7; font: 650 12px/1.3 system-ui;
+  text-decoration: none; border-radius: 6px;
+}
+.preset-search-toggle svg { width: 17px; height: 17px; flex-shrink: 0; color: var(--green); }
+.preset-search-toggle:hover { background: #423b25; }
 .mockup-search-panel .toolbar { margin-bottom: 9px; }
 .mockup-search-panel .filter-row { margin: 0 0 8px; }
 .filter-chip { min-height: 44px; background: var(--surface); color: var(--text); }
 .filter-chip.active { background: #30391b; border-color: #8ca35b; color: var(--text); }
-.prompt-stack.mockup-track-list { display: flex; align-items: stretch; gap: 5px; }
+.prompt-stack.mockup-track-list { display: flex; align-items: stretch; gap: 9px; }
+/* A quiet paper label over the existing record-sleeve finish. Keep the
+   metadata and summary full-width below the title so it reads on a phone. */
 .mockup-preset {
-  border: 1px solid #423624;
-  border-radius: 9px;
-  background: #1b1610 url('./assets/vault/track-finish.webp') center / 100% 100%;
-  box-shadow: 0 2px 8px #0008;
+  --preset-ink: #f7ecd8;
+  --preset-dim: #dbc9af;
+  --preset-cue: #e1e8bf;
+  --preset-control: #a9bc7a;
+  --preset-border: #544533;
+  --preset-edge: color-mix(in srgb, var(--track-accent, #96a96a) 64%, #ad9863);
+  border: 1px solid var(--preset-border);
+  border-radius: 10px;
+  background: linear-gradient(115deg, #21190fe8, #130f0be3), #1b1610 url('./assets/vault/track-finish.webp') center / cover;
+  box-shadow: inset 2px 0 0 var(--preset-edge), 0 3px 8px #0006;
 }
-.mockup-preset-row { display: flex; align-items: center; gap: 4px; padding: 2px 5px; }
-.preset-reveal, .preset-copy, .preset-star {
+.mockup-preset-row {
   display: grid;
-  place-items: center;
-  flex: none;
-  position: relative;
+  grid-template-columns: minmax(0, 1fr) 44px auto;
+  align-items: center;
+  column-gap: 3px;
+  padding: 12px 9px 11px 13px;
+}
+.preset-reveal, .preset-copy, .preset-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
-  height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
+  min-height: 44px;
+  color: var(--preset-ink);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
 }
-.preset-reveal::before, .preset-copy::before {
-  content: '';
-  position: absolute;
-  inset: 5px 3px;
-  border: 1px solid #839854;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 2px #313a1c96;
-  pointer-events: none;
+.preset-reveal {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: -3px;
+  padding: 0 4px 0 0;
+  text-align: left;
+  font: 700 clamp(17px, 4.8vw, 21px)/1.12 var(--serif);
+  letter-spacing: -.016em;
 }
-.preset-reveal span { width: 8px; height: 8px; border: solid var(--green); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-.preset-reveal[aria-expanded="true"] span { transform: translateY(2px) rotate(225deg); }
-.preset-name { min-width: 0; flex: 1; padding: 4px 2px; }
-.preset-name h3 { margin: 0; font: 700 15px/1.15 var(--serif); overflow-wrap: anywhere; }
-.preset-name > span { color: var(--muted); font-size: 10px; line-height: 1.2; display: block; margin-top: 2px; overflow-wrap: anywhere; }
-.preset-star { font-size: 23px; }
-.preset-star.selected { color: #edbd50; background: none; }
-.preset-copy { min-width: 60px; font: 700 14px var(--serif); }
-.preset-copy:hover::before, .preset-reveal:hover::before { background: #8fab4b2e; }
+.preset-title { overflow-wrap: anywhere; }
+.preset-reveal .preset-chevron {
+  width: 7px; height: 7px; flex-shrink: 0;
+  border: solid var(--preset-control); border-width: 0 1.8px 1.8px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.preset-reveal[aria-expanded="true"] .preset-chevron { transform: translateY(2px) rotate(225deg); }
+.preset-name { min-width: 0; }
+.preset-name h3 { margin: 0; font: inherit; }
+.preset-label {
+  color: var(--preset-control); font-size: 10px; font-weight: 800; line-height: 1.2;
+  letter-spacing: .08em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.preset-summary {
+  grid-column: 1 / -1; margin: 0 4px 7px 0; color: var(--preset-dim);
+  font: 500 13px/1.42 system-ui; overflow-wrap: anywhere;
+}
+.preset-cues {
+  grid-column: 1 / -1; display: flex; gap: 5px; flex-wrap: wrap;
+  list-style: none; margin: 0; padding: 0;
+}
+.preset-cues li {
+  padding: 2px 7px 3px; border: 1px solid #e1e8bf38; border-radius: 5px;
+  background: #08070431; color: var(--preset-cue); font: 650 11px/1.32 system-ui;
+}
+.preset-star { width: 44px; height: 44px; color: #ecd6a8; font-size: 23px; }
+.preset-star.selected { color: #ffd569; background: none; border-color: transparent; }
+.preset-copy {
+  margin-inline-start: 1px; padding-inline: 9px;
+  border-color: #81925d; background: #252d18; color: #edf3d8; font: 750 12px/1 system-ui;
+}
+.preset-reveal:hover, .preset-star:hover { background: #f2e5c717; }
+.preset-copy:hover { background: #364420; }
+.mockup-preset button:focus-visible, .preset-search-toggle:focus-visible {
+  outline: 2px solid #f0db9b; outline-offset: 1px;
+}
 .mockup-expanded { background: #100e09; color: var(--text); padding: 12px; }
 .preset-category { font-size: 11px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
 .preset-expanded-actions { margin-top: 9px; }
@@ -302,33 +359,64 @@ body.vault-v3 {
 .site-header .brand-logo, .turntable-brand {
   filter: saturate(.72) sepia(.2) hue-rotate(-17deg) brightness(1.07);
 }
-.store-hero {
-  position: relative;
-  height: clamp(184px, 32.5vw, 328px);
-  margin-inline: calc(-1 * clamp(12px, 3.4vw, 34px));
-  background: url('./assets/vault/store-wall.webp') center 60% / cover no-repeat;
+[data-vault-page="home"] .site-header .brand-logo {
+  max-width: min(66vw, 270px);
+  height: clamp(49px, 17vw, 65px);
 }
-.store-hero::after {
-  content: '';
+.store-hero {
+  height: clamp(245px, 71vw, 490px);
+  margin-inline: calc(-1 * clamp(12px, 3.4vw, 34px));
+  background: linear-gradient(0deg, #0d0a06a0, transparent 18%),
+    url('./assets/vault/store-wall-mural.webp') center 52% / cover no-repeat;
+}
+#musicGroupsHeading {
+  margin-top: 11px;
+  scroll-margin-top: 78px;
+}
+[data-vault-page="home"] .group-grid.mockup-sleeve-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, 2vw, 15px);
+}
+[data-vault-page="home"] .mockup-sleeve-grid .group-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #af956f;
+  border-radius: 5px;
+  background: #120d08;
+}
+.group-card-art {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, var(--bg), transparent 26%);
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.store-hero::before {
-  content: '';
-  position: absolute;
-  top: 28%;
-  left: 36%;
-  width: clamp(60px, 12vw, 126px);
-  aspect-ratio: 374 / 106;
-  background: url('./assets/vault/brand-lockup.webp') center / contain no-repeat;
-  opacity: .39;
-  filter: sepia(.32) saturate(.61) hue-rotate(-17deg);
-  transform: rotate(-4deg);
+.group-card-name {
+  position: relative;
+  z-index: 1;
+  padding: 1.45rem 4px .35rem;
+  color: #fff2d8;
+  background: linear-gradient(0deg, #0b0907fa 12%, #110b08e6 45%, transparent);
+  font: 700 clamp(.65rem, 2.9vw, .93rem)/1.18 system-ui, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #000;
 }
-.home-vault-tabs { margin: 0 auto 14px; width: min(100%, 460px); }
-[data-vault-page="home"] .vault-compact-toolbar { margin: -5px auto 16px; width: min(100%, 630px); }
+[data-vault-page="home"] .sleeve-favorite-indicator {
+  top: 3px;
+  right: 5px;
+  bottom: auto;
+  font-size: .72rem;
+  color: #d9be86;
+  text-shadow: 0 0 4px #000, 0 0 4px #000;
+}
+[data-vault-page="home"] .vault-compact-toolbar { margin: 8px auto 12px; width: min(100%, 630px); }
 [data-vault-page="home"] .search-box {
   background: linear-gradient(115deg, #251e13, #10110a);
   border-color: #6c5b42;
@@ -350,11 +438,59 @@ body.vault-v3 {
   transform: rotate(-4deg);
 }
 @media (min-width: 900px) {
-  .store-hero { background-position: center 47%; }
+  .store-hero { background-position: center 56%; }
+  [data-vault-page="home"] .group-grid.mockup-sleeve-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (max-width: 609px) {
   html, .vault-v3 :is(.modal, .music-deck) {
     scrollbar-width: thin;
     scrollbar-color: #645133 transparent;
   }
+}
+
+
+/* Seasonal prompt variant: faded cranberry-red vinyl sleeve treatment.
+   Other groups and standard Loose Change prompts retain the original styling. */
+.mockup-preset.holiday-preset {
+  --preset-ink: #fff0de;
+  --preset-dim: #f7dbca;
+  --preset-cue: #ffe7c6;
+  --preset-control: #f4c59c;
+  border-color: #9d6a61;
+  background:
+    linear-gradient(117deg, rgba(108, 35, 43, .94), rgba(61, 23, 29, .96)),
+    url('./assets/vault/track-finish.webp') center / 100% 100%;
+  box-shadow: inset 3px 0 0 #c58f70, 0 2px 8px #0008;
+}
+.holiday-preset .mockup-preset-row {
+  background: linear-gradient(90deg, rgba(129, 51, 53, .21), transparent 75%);
+}
+.holiday-preset .preset-copy {
+  border-color: #c99a79;
+  background: #572830;
+  color: #fff0de;
+}
+.holiday-preset .preset-copy:hover { background: #75353e; }
+.holiday-preset .preset-cues li { border-color: #f2c59d58; background: #361a2080; }
+.holiday-preset .mockup-expanded {
+  background:
+    repeating-linear-gradient(0deg, #e9cbaa08 0, #e9cbaa08 1px, transparent 1px, transparent 5px),
+    radial-gradient(ellipse at 0% 0%, #a14b4038, transparent 65%),
+    linear-gradient(140deg, #612a31, #391b20 85%);
+  color: #fae9d7;
+  border-top: 1px solid #ac786a;
+  line-height: 1.55;
+  padding: 14px;
+}
+.holiday-preset .preset-category {
+  color: #f2c18b;
+  letter-spacing: .045em;
+}
+.holiday-preset .preset-expanded-actions .btn {
+  border: 1px solid #bd8875;
+  background: #622c3280;
+  color: #fff0dc;
+}
+.holiday-preset .preset-expanded-actions .btn:hover {
+  background: #81383f;
 }

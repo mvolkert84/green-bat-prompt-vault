@@ -1,0 +1,321 @@
+/* After-hours record shop: the sleeves and grooves carry the atmosphere.
+   The browsing interface stays deliberately flat and compact. */
+:root { background: #111312; }
+body.vault-v3 {
+  --bg: #111312;
+  --surface: #1a1d1b;
+  --surface2: #232723;
+  --surface3: #2b302b;
+  --line: #343a34;
+  --text: #f1f3ed;
+  --muted: #b0b8ad;
+  --green: #bdff55;
+  --serif: Inter, system-ui, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  background: var(--bg);
+}
+.vault-v3 .app-shell { max-width: 1216px; background: var(--bg); }
+.vault-v3 .site-header {
+  min-height: 68px;
+  background: #111312f2;
+  border-bottom: 1px solid var(--line);
+}
+.site-header .brand-logo, .turntable-brand { filter: none; }
+.site-header .brand-logo,
+[data-vault-page="home"] .site-header .brand-logo { height: 58px; mix-blend-mode: normal; }
+#mainContent:focus { outline: none; }
+.vault-v3 .icon-button:hover { background: #ffffff0c; }
+.vault-v3 button:focus-visible { outline-color: var(--green); }
+.vault-v3 .bottom-nav {
+  background: #161916f5;
+  border-color: var(--line);
+}
+.vault-v3 .bottom-nav button { color: var(--muted); font: 650 12px/1 system-ui; }
+.vault-v3 .toast { background: #242b1d; border-color: #597542; }
+.vault-v3 .btn.primary { color: #11170a; }
+.vault-v3 .btn.danger { background: #342125; color: #ffb7bd; border-color: #77464f; }
+.vault-v3 .btn:not(.primary):not(.danger):hover { border-color: #778173; }
+.vault-v3 .featured-section h2::after { display: none; }
+.vault-v3 .featured-section h2 { font: 750 clamp(19px, 4vw, 25px)/1.2 system-ui; }
+.vault-v3 :is(.modal, .music-deck) { scrollbar-color: #606b5d transparent; }
+.vault-v3 .search-box, [data-vault-page="home"] .search-box {
+  background: var(--surface); border-color: var(--line); border-radius: 7px;
+}
+[data-vault-page="home"] .search-box input { font: 16px/1.2 system-ui; }
+.vault-v3 .search-box input { font-size: 16px; }
+.vault-v3 .search-box:focus-within { border-color: var(--green); }
+.vault-v3 .footer-note { font: 12px/1.5 var(--mono); letter-spacing: .055em; }
+
+.store-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  height: clamp(184px, 51vw, 320px);
+  margin: 12px 0 0;
+  padding: clamp(14px, 3.4vw, 32px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #171918;
+}
+.store-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background:
+    linear-gradient(0deg, #0a0d0beb, #0a0d0b21 67%),
+    url('./assets/vault/store-wall-mural.webp') center 46% / cover no-repeat;
+}
+.store-hero h1 {
+  margin: 0;
+  color: #fafcf7;
+  font: 790 clamp(30px, 7vw, 62px)/.97 system-ui;
+  letter-spacing: -.065em;
+}
+.vault-kicker {
+  margin: 0 0 6px;
+  color: var(--green);
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.vault-shelf-head {
+  min-height: 42px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 0 10px;
+  margin-top: 5px;
+}
+.vault-shelf-head h2 { margin: 0; font: 740 18px/1.15 system-ui; letter-spacing: -.025em; }
+.vault-shelf-head span { color: var(--muted); font: 12px/1 var(--mono); }
+[data-vault-page="home"] #musicGroupsHeading { margin-top: 0; }
+[data-vault-page="home"] .mockup-sleeve-grid .group-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #181b18;
+  box-shadow: none;
+}
+[data-vault-page="home"] .mockup-sleeve-grid .group-card:hover { border-color: var(--green); }
+.group-card-name { color: #f8faf5; background: linear-gradient(0deg, #0b0d0bf5 24%, #0b0d0bba 52%, transparent); }
+[data-vault-page="home"] .sleeve-favorite-indicator { color: var(--green); }
+
+/* Keep the original illustrated crate and typography on the artist pages. */
+.mockup-crate-shell {
+  --serif: Georgia, 'Times New Roman', serif;
+  --text: #f1e2c9;
+  --muted: #c0af92;
+}
+.crate-details {
+  background: linear-gradient(transparent, var(--bg) 66px),
+    url('./assets/vault/walnut.webp') center top / 100% 52px no-repeat;
+}
+.crate-details h1 { overflow-wrap: anywhere; }
+.group-library-tabs {
+  gap: 0;
+  margin: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.group-library-tabs .vault-tab {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font: 720 14px/1.2 system-ui;
+  box-shadow: none; text-shadow: none;
+}
+.group-library-tabs .vault-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  background: #bdff550d;
+}
+.group-library-tabs .vault-tab:hover { color: var(--green); }
+.mockup-prompts-heading { padding: 0 0 4px 2px; }
+.mockup-prompts-heading h2 { font: 750 20px/1.1 system-ui; letter-spacing: -.035em; }
+.preset-count {
+  color: var(--muted);
+  background: var(--surface2);
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font: 700 11px/1.1 var(--mono);
+}
+.preset-search-toggle { padding-inline: 9px; color: var(--muted); font-size: 13px; }
+.preset-search-toggle:hover { background: var(--surface2); color: var(--text); }
+.mockup-search-panel .filter-row { scrollbar-width: thin; }
+.filter-chip { min-height: 44px; font-size: 13px; border-radius: 6px; }
+.filter-chip.active { background: #272f21; border-color: #809a67; color: var(--green); }
+
+.prompt-stack.mockup-track-list {
+  gap: 0;
+  border-block: 1px solid var(--line);
+}
+.vault-v3 .mockup-preset {
+  --preset-ink: var(--text);
+  --preset-dim: #c8cfc5;
+  --preset-cue: #bac6b6;
+  --preset-control: color-mix(in srgb, var(--track-accent) 52%, #effce9);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.vault-v3 .mockup-preset + .mockup-preset { border-top: 1px solid var(--line); }
+.vault-v3 .mockup-preset.holiday-preset {
+  --preset-dim: #eed7d9;
+  --preset-cue: #f0c7ca;
+  --preset-control: #ffadba;
+  background: #331d23;
+  box-shadow: inset 2px 0 #ca7d8c;
+}
+.mockup-preset-row {
+  grid-template-columns: minmax(0, 1fr) 44px auto;
+  column-gap: 3px;
+  padding: 10px 5px 10px 9px;
+  background: none;
+}
+.preset-label { font: 700 11px/1.15 var(--mono); letter-spacing: .065em; }
+.preset-reveal {
+  font: 760 clamp(16px, 4.4vw, 19px)/1.16 system-ui;
+  letter-spacing: -.03em;
+  margin-top: 0;
+  gap: 7px;
+  min-height: 44px;
+}
+.preset-reveal:hover, .preset-star:hover { background: #ffffff0b; }
+.preset-summary { margin-bottom: 7px; font: 450 14px/1.42 system-ui; }
+.preset-cues { gap: 4px 6px; }
+.vault-v3 .preset-cues li {
+  border: 0;
+  border-radius: 3px;
+  padding: 3px 6px;
+  background: #ffffff0a;
+  color: var(--preset-cue);
+  font: 570 12px/1.2 system-ui;
+}
+.preset-star { color: var(--muted); font-size: 22px; }
+.preset-star.selected { color: var(--green); }
+.vault-v3 .preset-copy {
+  background: transparent;
+  border-color: #505a4c;
+  color: var(--green);
+  padding-inline: 10px;
+  font: 740 13px/1 system-ui;
+  border-radius: 6px;
+}
+.vault-v3 .preset-copy:hover { background: #bdff5515; border-color: var(--green); }
+.vault-v3 .holiday-preset .preset-copy { color: #ffd2d8; border-color: #85545e; }
+.vault-v3 .holiday-preset .preset-copy:hover { background: #a4575d3d; }
+.vault-v3 .mockup-expanded {
+  padding: 12px;
+  border-color: var(--line);
+  background: #191d18;
+  font-size: 14px;
+}
+.vault-v3 .holiday-preset .mockup-expanded { background: #40262c; border-color: #7d4d57; }
+.mockup-add-prompt {
+  color: var(--green);
+  background: #22291c;
+  border: 1px solid #526747;
+  box-shadow: none;
+  text-shadow: none;
+  border-radius: 7px;
+  font: 740 14px/1.15 system-ui;
+}
+.mockup-add-prompt:hover { background: #2b3423; }
+
+.record-library-tools { gap: 6px; }
+.record-library-tools .lyrics-studio-entry {
+  color: var(--text);
+  background: #252e1e;
+  border-color: #596d4c;
+  font-size: 14px;
+}
+.record-playlist-head h2 { font-weight: 760; font-size: 20px; letter-spacing: -.035em; }
+.record-playlist, .record-empty, .record-album-card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.record-album-card[aria-pressed="true"], .music-track.is-current { background: #262f1e; }
+.record-album-thumb { background: var(--bg); }
+.music-track + .music-track { border-color: var(--line); }
+.music-dock, .music-deck { background: #171b17; border-color: var(--line); }
+.music-cloud-status { opacity: 1; }
+
+.lyrics-studio {
+  --writing-paper: #1d211d;
+  --writing-line: #3b433a;
+  color: var(--text);
+  background: #171a17;
+  border-color: #495546;
+  border-radius: 12px;
+  box-shadow: 0 20px 65px #0008;
+}
+.lyrics-studio::backdrop { background: #0b0e0bc9; }
+.lyrics-studio-head h2 { font-weight: 770; letter-spacing: -.045em; }
+.lyrics-studio-label { color: var(--green); font-family: var(--mono); }
+.lyrics-studio-head .close-btn { background: var(--surface2); }
+.lyrics-studio :is(.lyrics-studio-note,.lyrics-studio-empty,.field > span) { color: var(--muted); }
+.lyrics-studio :is(input,select,textarea) { background: #111411; color: var(--text); }
+.lyrics-studio-controls .lyrics-studio-remove { color: #ffbac2; }
+.lyrics-writing-status { color: var(--green); }
+
+@media (min-width: 900px) {
+  .store-hero { margin-top: 18px; }
+  .store-hero::before {
+    background:
+      linear-gradient(90deg, #0a0e0bea, #0a0e0b45 60%, #0a0e0b13),
+      url('./assets/vault/store-wall-mural.webp') center 37% / cover no-repeat;
+  }
+  .mockup-preset-row { padding: 11px 9px 11px 12px; }
+}
+@media (max-width: 360px) {
+  .preset-search-toggle { padding-inline: 3px; }
+}
+
+/* Compact record labels: one sound line, no stack of repeating chips. */
+.prompt-stack.mockup-track-list {
+  gap: 6px;
+  border: 0;
+}
+.vault-v3 .mockup-preset,
+.vault-v3 .mockup-preset + .mockup-preset {
+  background: #1a1c19;
+  border: 1px solid #333a30;
+  border-radius: 6px;
+}
+.vault-v3 .mockup-preset {
+  box-shadow: inset 2px 0 var(--preset-control);
+}
+.vault-v3 .mockup-preset.holiday-preset {
+  background: #2e1e23;
+  border-color: #54363d;
+  box-shadow: inset 2px 0 #ca7d8c;
+}
+.mockup-preset-row {
+  padding: 5px 6px 8px 11px;
+  column-gap: 1px;
+  row-gap: 2px;
+}
+.preset-reveal {
+  width: 100%;
+  min-height: 44px;
+  padding: 3px 4px 2px 0;
+  font-size: clamp(16px, 4vw, 18px);
+}
+.preset-label {
+  margin-top: -4px;
+  color: var(--preset-control);
+  line-height: 1.2;
+  letter-spacing: .045em;
+}
+.preset-tempo { color: var(--preset-dim); white-space: nowrap; }
+.preset-summary { margin: 3px 2px 1px 0; font: 520 14px/1.32 system-ui; }
+.vault-v3 .preset-copy { background: #bdff5509; }
+@media(min-width:900px) {
+  .mockup-preset-row { padding-inline: 12px 8px; }
+}
