@@ -175,7 +175,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
       return `<li class="music-track" data-track-row="${esc(track.id)}">
         <button type="button" class="music-track-play" data-music="track" data-id="${esc(track.id)}" aria-label="Play ${esc(track.title)}">
           <span class="music-track-number">${String(index + 1).padStart(2, '0')}</span>
-          <span class="music-track-copy"><strong>${esc(track.title)}</strong>${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</span>
+          <img class="track-art" loading="lazy" alt="" src="${esc(playerCover(track,album,getGroup(track.groupId)))}"><span class="music-track-copy"><strong>${esc(track.title)}</strong>${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</span>
           <span class="music-track-time">${time(track.duration)}</span>
         </button>
         ${canEdit() ? button('edit-track', 'Edit ' + esc(track.title), 'more', `data-id="${esc(track.id)}"`) : ''}
@@ -597,9 +597,11 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
       });
     }
 
+    const events = new EventTarget();
     function updatePlayerInfo(trackChanged = false) {
-      dock.hidden = !current;
-      document.body.classList.toggle('music-dock-visible', Boolean(current));
+      events.dispatchEvent(new Event("track"));
+      dock.hidden = true;
+
       if (!current) {
         if (deck.open) deck.close();
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
@@ -650,6 +652,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
     }
 
     function updateControls() {
+      events.dispatchEvent(new Event("transport"));
       const playing = Boolean(current && !audio.paused);
       deck.classList.toggle('is-playing', playing);
       const hasNext = Boolean(neighbor(1));
@@ -899,6 +902,7 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
     });
     deck.addEventListener('click', event => { if (event.target === deck) deck.close(); });
     cloud?.start(() => {
+      events.dispatchEvent(new Event("catalog"));
       if (musicGroup) refresh(musicGroup);
       if (!current?.remote) return;
       const updated = cloud.library.tracks.find(track => track.id === current.id);
@@ -915,7 +919,21 @@ import {createLyricsWorkspace} from './lyrics-workspace.js?v=draft-sync-1';
       else toast('Add a music group first');
     }
 
-    return {render, deleteGroup, updatePlayerInfo, openNewLyricsDraft};
+    // The full-page player and group library share one queue and one audio source.
+    async function catalog() {
+      const [local, records] = await read(['tracks','albums'], tx =>
+        ['tracks','albums'].map(name => tx.objectStore(name).getAll())).catch(() => [[],[]]);
+      const collection = [...records, ...(cloud?.library.albums || [])];
+      return {tracks: sorted([...local, ...(cloud?.library.tracks || [])]), albums: collection,
+        loading: isCloud() && !cloud.ready && !cloud.error, error: cloud?.error};
+    }
+    function state() {
+      return {current, currentAlbum, queue, shuffle: !!shuffledIds, repeatMode,
+        next: !!neighbor(1), previous: !!neighbor(-1)};
+    }
+    return {render, deleteGroup, updatePlayerInfo, openNewLyricsDraft, events, catalog, state,
+      audio, play, toggle, playerCover, icon, time};
+
   }
 
   window.GreenBatMusicLibrary = {attach};
