@@ -53,15 +53,13 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
     let at = Math.max(0,all.findIndex(g=>g.id===selected));
     selected = all[at].id;
     main.innerHTML = `<section class="gb-home">
-      <div class="gb-heading"><h1>Groups</h1><span id="ordinal"></span></div>
+      <div class="gb-heading"><button data-go="groups">${svg('grid')} All groups</button><span id="ordinal"></span></div>
       <div class="gb-carousel" aria-label="Browse group sleeves" role="region">
       ${all.map((g,i)=>`<button data-v="sleeve" data-key="${i}" class="gb-sleeve">${groupArt(g)}</button>`).join('')}</div>
       <div class="gb-caption" aria-live="polite"></div>
       <div class="gb-actions"><button data-v="songs">${svg('note')} Songs</button><button data-v="prompts">${svg('sliders')} Prompts</button></div>
-      <div class="gb-sub"><h2>All groups</h2><button data-go="groups" aria-label="View all groups">${svg('grid')}</button></div>
-      <div class="gb-rail">${all.map((g,i)=>`<button data-v="pick" data-key="${i}">${groupArt(g)}</button>`).join('')}</div>
     </section>`;
-    const row = $('.gb-carousel'),rail = $('.gb-rail');
+    const row = $('.gb-carousel');
     function position(delta=0) {
       row.classList.toggle('dragging',!!delta);
       Array.from(row.children).forEach((card,i)=>{
@@ -82,9 +80,7 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
       scenery(g.id);
       position();
       $('#ordinal').textContent=pad(at+1)+' / '+pad(all.length);
-      $('.gb-caption').innerHTML=`<h2>${esc(g.name)}</h2><p>${esc(g.genre)}</p>`;
-      Array.from(rail.children).forEach((item,n)=>item.setAttribute('aria-pressed',String(n===at)));
-      reveal(rail,rail.children[at],initial?'instant':motion());
+      $('.gb-caption').innerHTML=`<h1>${esc(g.name)}</h1><p>${esc(g.genre)}</p>`;
     }
     show(at,true);
     swipe(row,dir=>show(at+dir),position);
@@ -92,7 +88,7 @@ export function createVault({main,music,groups,cover,navigate,esc,toast,modalFra
       const b=e.target.closest('[data-v]');
       if (!b) return;
       const i=Number(b.dataset.key);
-      if (b.dataset.v==='pick' || (b.dataset.v==='sleeve' && i!==at)) show(i);
+      if (b.dataset.v==='sleeve' && i!==at) show(i);
       else if (b.dataset.v==='sleeve' || b.dataset.v==='songs') navigate('group',selected);
       else if (b.dataset.v==='prompts') navigate('group',selected,'prompts');
     });
