@@ -13,12 +13,12 @@ progress{width:100%;accent-color:#beff22}h1{line-height:1.15}
 <a href="../../">← Green Bat Vault</a>
 <h1>Import Drive recordings</h1>
 <p>Choose a Drive ZIP containing MP3s named “Vertigo - Title.mp3” or “Loose Change - Title.mp3”. Review the matches before publishing. Existing covers, lyrics and playlist links are kept. No other groups are imported.</p>
-<input id="archive" type="file" aria-label="Drive ZIP" disabled>
+<p id="notice"></p><input id="archive" type="file" aria-label="Drive ZIP" disabled>
 <p id="summary" role="status">Checking administrator access…</p>
 <progress id="meter" value="0" max="1"></progress>
 <p>Publishing makes these recordings streamable to everyone with the player link. Matching songs will use the audio from Drive.</p>
 <button id="publish" disabled>Publish and verify MP3s</button>
 <ol id="records"></ol>
 <script src="../../cloud-config.js"></script><script src="../../cloud-client.js"></script>
-<script type="module" src="./import.js"></script>
+<script type="module" src="./import.js?v=2"></script>
 </html>

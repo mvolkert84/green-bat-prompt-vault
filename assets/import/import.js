@@ -37,18 +37,25 @@ input.onchange=async()=>{
       const key=item.groupId+' '+canonical(item.title);
       if(matches.length>1||keys.has(key))throw Error('Ambiguous match for '+item.name);
       keys.add(key);item.current=matches[0];
+      status('Checking files locally · '+(meter.value+1)+' of '+list.length);
+      const file=await extract(zip,item);
+      const seconds=await duration(file);
+      if(!(seconds>0&&Number.isFinite(seconds)))throw Error('Invalid MP3 duration for '+item.name);
       item.row=document.createElement('li');
       item.row.textContent=(item.current?'Match':'New')+' · '+item.name;
+      item.row.textContent+=' · '+Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
       byId('records').appendChild(item.row);
+      meter.value++;
     }
     const v=list.filter(i=>i.groupId==='vertigo').length;
     status(v+' Vertigo, '+(list.length-v)+' Loose Change. '+list.filter(i=>!i.current).length+' new songs. '+list.filter(i=>i.current).length+' existing matches.');
-    publish.disabled=false;
+    publish.disabled=!cloud.admin;
+    if (!cloud.admin) byId('notice').textContent='Preview only. Sign in to the Vault in this tab to publish.';
   } catch(e){status(e.message)} finally {input.disabled=false}
 };
 publish.onclick=async()=>{
   input.disabled=publish.disabled=true;
-  let done=0;
+  let done=0;meter.value=0;
   try {
     for(const item of list){
       status('Checking '+(done+1)+' of '+list.length+' · '+item.name);
@@ -73,5 +80,6 @@ publish.onclick=async()=>{
   finally{input.disabled=false;input.value=''}
 };
 await cloud.restore();
-if(cloud.admin){status('Choose a Drive ZIP to review.');input.disabled=false;}
-else status('Sign in as administrator in the Vault first, then return to this tab.');
+input.disabled=false;
+status('Choose a Drive ZIP to review.');
+byId('notice').textContent=cloud.admin?'Signed in as administrator':'Preview only. Files stay on this device until you sign in and publish.';
