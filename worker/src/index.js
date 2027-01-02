@@ -112,21 +112,48 @@ async function authenticated(request, env) {
   for (let i = 0; i < x.length; i++) difference |= x[i] ^ y[i];
   return difference === 0;
 }
-async function catalog(env) {
-  const object = await env.MUSIC_BUCKET.get(CATALOG);
-  if (!object) return blank();
+// Keep the legacy installation's embedded art intact. Only the authenticated
+// write path changes the catalog. Listeners stream the published JSON from R2.
+const LIVE_FORMAT = 'active-sot-20270102';
+async function readCatalog(object) {
+  if(!object) return blank();
   const data = await object.json();
-  return {
+  return published({
     version: 1, updatedAt: safe(data.updatedAt, 50),
     tracks: Array.isArray(data.tracks) ? data.tracks : [],
     albums: Array.isArray(data.albums) ? data.albums : []
-  };
+  });
+}
+async function listen(env) {
+  const object = await env.MUSIC_BUCKET.get(CATALOG);
+  if (!object) return json(blank());
+  if (object.customMetadata?.format === LIVE_FORMAT) {
+    return new Response(object.body, {headers:{...cors,
+      'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+  }
+  return json(await readCatalog(object));
+}
+const revision = Symbol('catalogRevision');
+async function catalog(env) {
+  const object=await env.MUSIC_BUCKET.get(CATALOG);
+  const library=await readCatalog(object);
+  library[revision]={etag:object?.etag, backup:object && object.customMetadata?.format!==LIVE_FORMAT};
+  return library;
 }
 async function save(env, library) {
+  const {etag,backup}=library[revision];
+  if (backup) {
+    const old=await env.MUSIC_BUCKET.get(CATALOG);
+    if (!old || old.etag!==etag) throw Error('Catalog changed');
+    await env.MUSIC_BUCKET.put('owner-private/catalog-backups/'+etag+'.json',old.body,
+      {httpMetadata:{contentType:'application/json'}});
+  }
   library.updatedAt = new Date().toISOString();
-  await env.MUSIC_BUCKET.put(CATALOG, JSON.stringify(library), {
-    httpMetadata: {contentType:'application/json'}
+  const saved=await env.MUSIC_BUCKET.put(CATALOG, JSON.stringify(library), {
+    httpMetadata:{contentType:'application/json'},customMetadata:{format:LIVE_FORMAT},
+    onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}
   });
+  if(!saved) throw Error('Catalog changed during save');
 }
 function trackData(form, id) {
   return {
@@ -238,7 +265,7 @@ async function handler(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (path === '/health' && request.method === 'GET') return json({ok:true});
-  if (path === '/library' && request.method === 'GET') return json(published(await catalog(env)));
+  if (path === '/library' && request.method === 'GET') return listen(env);
   if (path.startsWith('/audio/') && request.method === 'GET') {
     return stream(request, env, decodeURIComponent(path.slice(7)));
   }

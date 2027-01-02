@@ -11,7 +11,7 @@ function fakeR2() {
     async put(key, source, options = {}) {
       const bytes = typeof source === 'string' ? encoder.encode(source) :
         new Uint8Array(await new Response(source).arrayBuffer());
-      files.set(key, {bytes, type:options.httpMetadata?.contentType || 'application/octet-stream'});
+      files.set(key, {bytes, customMetadata:options.customMetadata, type:options.httpMetadata?.contentType || 'application/octet-stream'});
       return {etag:'test-etag'};
     },
     async get(key, options = {}) {
@@ -24,7 +24,7 @@ function fakeR2() {
       const stop = match && match[2] ? Number(match[2]) + 1 : size;
       const bytes = entry.bytes.slice(start, stop);
       return {
-        size, etag:'test-etag', range:match ? {offset:start,length:bytes.length} : undefined,
+        size, customMetadata:entry.customMetadata, etag:'test-etag', range:match ? {offset:start,length:bytes.length} : undefined,
         body:new Blob([bytes]).stream(),
         httpMetadata:{contentType:entry.type},
         httpEtag:'"test-etag"',
@@ -163,4 +163,19 @@ test('Drive MP3 refresh retains track identity, original audio backup, cover and
   assert.deepEqual(lib.tracks,[{...old,title:'Beach Shack Dreams',duration:120,artist:'Vertigo'}]);
   assert.equal((await submit('',auth,'loose-change')).status,201);
   assert.equal((await submit('',auth,'loose-change')).status,409);
+});
+
+test('authenticated writes preserve the old catalog and make listener reads streamable',async()=>{
+  const bucket=fakeR2(),env={MUSIC_BUCKET:bucket,ADMIN_TOKEN:token};
+  const previous={tracks:[{id:[...retired][0]},{id:'keep',groupId:'vertigo',title:'Kept',artwork:'image'}],albums:[]};
+  await bucket.put('library.json', JSON.stringify(previous));
+  const res=await call('/admin/tracks/keep',env,'PATCH',JSON.stringify({title:'Kept'}),auth);
+  assert.equal(res.status,200);
+  const key=[...bucket.files.keys()].find(s=>s.startsWith('owner-private/catalog-backups/'));
+  assert.deepEqual(await (await bucket.get(key)).json(),previous);
+  const read=bucket.get.bind(bucket);
+  bucket.get=async path=>({...await read(path),json:()=>{throw Error('A listener should never reparse the catalog')}});
+  const list=await (await call('/library',env)).json();
+  assert.equal(list.tracks.length,1);
+  assert.equal(list.tracks[0].artwork,'image');
 });
